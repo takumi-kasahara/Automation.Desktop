@@ -1,7 +1,11 @@
-.agents
-.pytest_cache
-.venv
-apm_modules
-node_modules
+.agents/
+apm_modules/
+node_modules/
+
+.github/agents/
+.github/instructions/
+
+.pytest_cache/
+.venv/
 
 Scripts/**/Run.js
