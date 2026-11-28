@@ -165,15 +165,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The normalized path.
 
-{{ Fill in the Description }}
-
-### System.String
-
-{{ Fill in the Description }}
-
 ## NOTES
 
-This function uses Get-Item to resolve paths and only changes the final path component when normalization is required.
+This function uses `Get-Item` to resolve paths and only changes the final path component when normalization is required.
 
 ## RELATED LINKS
 

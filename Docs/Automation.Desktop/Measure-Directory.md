@@ -358,12 +358,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Objects containing requested directory statistics and metadata summaries.
 
-{{ Fill in the Description }}
-
-### MeasureDirectoryInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

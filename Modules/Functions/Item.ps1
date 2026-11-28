@@ -90,10 +90,6 @@ function Get-DuplicateFile {
     ```
 
     Returns duplicate files in C:\dir, sorted by CreationTime and LastWriteTime in descending order, skipping the first 2 items in each duplicate group.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Objects for duplicate files only.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([System.IO.FileInfo])]
@@ -191,10 +187,6 @@ function Get-EmptyDirectory {
     ```
 
     Returns empty directories directly below C:\dir when searching recursively.
-
-  .OUTPUTS
-    System.IO.DirectoryInfo
-      Objects for directories that have no child items.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([System.IO.DirectoryInfo])]
@@ -296,10 +288,6 @@ function Measure-Directory {
     ```
 
     Measures child directories and includes their most recently modified files, large files, long names, and similar directory names.
-
-  .OUTPUTS
-    MeasureDirectoryInfo
-      Objects containing requested directory statistics and metadata summaries.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([MeasureDirectoryInfo])]
@@ -1068,11 +1056,6 @@ function Export-ItemDate {
     ```
 
     Exports the CreationTime, LastWriteTime, and LastAccessTime of every file under C:\dir, including files in subfolders, to a single JSON file.
-
-  .OUTPUTS
-    System.IO.FileInfo[].
-      Returns one FileInfo object per output file. When -Destination is supplied, a single-element array is returned.
-      When -Destination is omitted, one element is returned per input directory.
 
   .NOTES
     This function supports ShouldProcess and can be used with -WhatIf and -Confirm.

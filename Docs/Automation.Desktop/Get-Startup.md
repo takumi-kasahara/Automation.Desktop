@@ -55,12 +55,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Startup item name and command line.
 
-{{ Fill in the Description }}
-
-### StartupItem
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 {{ Fill in the Notes }}

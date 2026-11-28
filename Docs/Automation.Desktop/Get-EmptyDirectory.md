@@ -144,12 +144,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Objects for directories that have no child items.
 
-{{ Fill in the Description }}
-
-### System.IO.DirectoryInfo
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

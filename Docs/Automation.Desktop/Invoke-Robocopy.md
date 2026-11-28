@@ -224,7 +224,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSCustomObject
 
-    Object containing the Source
+Object containing the Source
 
 {{ Fill in the Description }}
 
@@ -234,9 +234,8 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-Uses /MIR, so files missing in the source are deleted from the destination.
-Robocopy exit codes: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy#exit-return-codes
+Uses `/MIR`, so files missing in the source are deleted from the destination.
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [Robocopy](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy)

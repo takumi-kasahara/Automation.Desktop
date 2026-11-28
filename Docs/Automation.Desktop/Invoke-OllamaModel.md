@@ -147,12 +147,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The generated text from the invoked Ollama model.
 
-{{ Fill in the Description }}
-
-### System.String
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

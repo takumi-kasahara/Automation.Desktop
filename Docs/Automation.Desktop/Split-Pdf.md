@@ -53,7 +53,7 @@ The command rejects directory inputs and non-PDF files.
 Split-Pdf -Path 'C:\docs\manual.pdf' -Destination 'C:\dir\page_%04d.pdf'
 ```
 
-Splits manual.pdf into numbered page files in C:\dir.
+Splits manual.pdf into numbered page files in `C:\dir`.
 
 ### EXAMPLE 2
 
@@ -245,4 +245,4 @@ This function requires `pdftk.exe` to be available in the system PATH.
 
 ## RELATED LINKS
 
-- [](https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-burst)
+- [burst](https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-burst)

@@ -42,11 +42,13 @@
 
 .OUTPUTS
   System.Management.Automation.PSCustomObject
-      Object containing the Source, Destination, and Log properties.
+    Object containing the Source, Destination, and Log properties.
 
 .NOTES
-  Uses /MIR, so files missing in the source are deleted from the destination.
-  Robocopy exit codes: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy#exit-return-codes
+  Uses `/MIR`, so files missing in the source are deleted from the destination.
+
+.LINK
+  https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 #>
 function Invoke-Robocopy {
   [CmdletBinding(SupportsShouldProcess)]
@@ -103,7 +105,6 @@ function Invoke-Robocopy {
     }
     $global:LASTEXITCODE = 0
     Robocopy.exe $Source $Destination @arguments
-    # https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy#exit-return-codes
     if ($LASTEXITCODE -ge 0x8) {
       Write-Warning -Message "Robocopy failed with exit code $LASTEXITCODE."
     }

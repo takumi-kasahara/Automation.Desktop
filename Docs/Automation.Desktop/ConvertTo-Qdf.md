@@ -43,7 +43,7 @@ Supports -WhatIf for previewing changes without execution.
 ConvertTo-Qdf -Path 'C:\docs\manual.pdf' -Destination 'C:\dir\manual.qdf'
 ```
 
-Converts manual.pdf to an editable QDF file in C:\dir.
+Converts manual.pdf to an editable QDF file in `C:\dir`.
 
 ### EXAMPLE 2
 

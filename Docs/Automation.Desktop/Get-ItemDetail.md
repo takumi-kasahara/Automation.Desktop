@@ -156,16 +156,10 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### ItemDetail
 
-Objects containing the detail index
-
-{{ Fill in the Description }}
-
-### ItemDetail
-
-{{ Fill in the Description }}
+Objects containing the detail index, property name, and corresponding value.
 
 ## NOTES
 
 ## RELATED LINKS
 
-- [](https://learn.microsoft.com/en-us/windows/win32/shell/folder-getdetailsof)
+- [Folder.GetDetailsOf method](https://learn.microsoft.com/en-us/windows/win32/shell/folder-getdetailsof)

@@ -1,4 +1,4 @@
-using namespace System.Collections.ObjectModel
+﻿using namespace System.Collections.ObjectModel
 using namespace System.Management.Automation
 
 function Get-OllamaModel {
@@ -14,10 +14,6 @@ function Get-OllamaModel {
     Get-OllamaModel
     ```
     Returns a list of installed Ollama models.
-
-  .OUTPUTS
-    System.Management.Automation.PSObject[]
-      Objects with Id and Name properties representing Ollama models.
   #>
   [CmdletBinding()]
   [OutputType([PSCustomObject[]])]
@@ -252,10 +248,6 @@ function Invoke-OllamaModel {
     Invoke-OllamaModel -Name "llama2" -Prompt "What is the capital of Japan?"
     ```
     Returns the generated text from the llama2 model.
-
-  .OUTPUTS
-    System.String
-      The generated text from the invoked Ollama model.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([string])]

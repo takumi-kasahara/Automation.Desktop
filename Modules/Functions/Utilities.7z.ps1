@@ -42,10 +42,6 @@ function Get-ArchivedItem {
     ```
 
     Lists the contents of the specified archive with UTF-8 encoding.
-
-  .OUTPUTS
-    ArchivedItem
-      Objects containing the relative path and timestamps of each archived item.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([ArchivedItem])]

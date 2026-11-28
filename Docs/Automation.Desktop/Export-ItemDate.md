@@ -250,15 +250,10 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## OUTPUTS
 
-### System.IO.FileInfo[].
-
-Returns one FileInfo object per output file. When -Destination is supplied
-
-{{ Fill in the Description }}
-
 ### System.IO.FileInfo[]
 
-{{ Fill in the Description }}
+Returns one FileInfo object per output file. When `-Destination` is supplied, a single-element array is returned.
+When `-Destination` is omitted, one element is returned per input directory.
 
 ## NOTES
 

@@ -47,7 +47,7 @@ function ConvertTo-Qdf {
     ConvertTo-Qdf -Path 'C:\docs\manual.pdf' -Destination 'C:\dir\manual.qdf'
     ```
 
-    Converts manual.pdf to an editable QDF file in C:\dir.
+    Converts manual.pdf to an editable QDF file in `C:\dir`.
 
   .EXAMPLE
     ```powershell

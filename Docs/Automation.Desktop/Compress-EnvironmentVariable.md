@@ -89,12 +89,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The compressed string with environment variables replaced.
 
-{{ Fill in the Description }}
-
-### System.String
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 Empty environment variable values are ignored.
