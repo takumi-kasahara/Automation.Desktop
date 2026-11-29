@@ -55,7 +55,7 @@ function Remove-OllamaModel {
 
   .DESCRIPTION
     The Remove-OllamaModel cmdlet removes a specified Ollama model by running `ollama rm`.
-    Supports -WhatIf and -Confirm for safe operation.
+    Supports `-WhatIf` and -Confirm for safe operation.
 
   .PARAMETER Name
     The name of the model to remove. This parameter supports tab completion from the list of models.

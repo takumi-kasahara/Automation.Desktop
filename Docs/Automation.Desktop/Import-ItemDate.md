@@ -197,9 +197,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.IO.FileInfo
 
-When `-PassThru` is specified
-
-{{ Fill in the Description }}
+When `-PassThru` is specified.
 
 ### System.Void
 
