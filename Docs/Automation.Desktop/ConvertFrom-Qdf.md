@@ -33,7 +33,7 @@ This cmdlet has the following aliases,
 
 Converts a QDF file back to PDF format using QPDF.
 Uses `qpdf.exe` to perform the conversion.
-Supports -WhatIf for previewing changes without execution.
+Supports `-WhatIf` for previewing changes without execution.
 
 ## EXAMPLES
 

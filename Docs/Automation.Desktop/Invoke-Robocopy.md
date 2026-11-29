@@ -36,8 +36,7 @@ It uses `Robocopy.exe` with mirroring options to replicate files.
 Displays progress, writes a log to the TEMP directory.
 Returns an object describing the operation.
 Emits warnings if Robocopy reports a serious error (exit code >= 8).
-Supports -WhatIf.
-When specified, Robocopy runs with /L so no files are copied, moved, or deleted.
+Supports `-WhatIf`, which runs Robocopy with `/L` so no files are copied, moved, or deleted.
 
 ## EXAMPLES
 

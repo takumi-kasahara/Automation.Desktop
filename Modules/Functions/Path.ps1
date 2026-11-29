@@ -451,7 +451,7 @@ function Move-NormalizedPath {
     Moves file.txt to its normalized path, bypassing confirmation if the file already exists.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
-  [OutputType([void], [PSObject])]
+  [OutputType([PSObject], [void])]
   param (
     [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
     [SupportsWildcards()]

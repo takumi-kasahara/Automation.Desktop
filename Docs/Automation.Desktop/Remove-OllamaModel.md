@@ -31,7 +31,7 @@ This cmdlet has the following aliases,
 ## DESCRIPTION
 
 The Remove-OllamaModel cmdlet removes a specified Ollama model by running `ollama rm`.
-Supports -WhatIf and -Confirm for safe operation.
+Supports `-WhatIf` and -Confirm for safe operation.
 
 ## EXAMPLES
 
