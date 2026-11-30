@@ -4,6 +4,9 @@ param ()
 Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
+  BeforeAll {
+    Set-Item -LiteralPath 'Function:\Robocopy.exe' -Value { $args }
+  }
   Describe 'Invoke-Robocopy' {
     BeforeAll {
       $script:robocopyArguments = $null

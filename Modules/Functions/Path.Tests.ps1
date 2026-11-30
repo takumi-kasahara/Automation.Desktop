@@ -6,6 +6,9 @@ param ()
 Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
+  BeforeAll {
+    Set-Item -LiteralPath 'Function:\wsl.exe' -Value { $args }
+  }
   Describe 'Compress-EnvironmentVariable' {
     BeforeAll {
       Mock -CommandName Get-ChildItem -ParameterFilter { $LiteralPath -eq 'Env:' } -MockWith {

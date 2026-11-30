@@ -7,6 +7,7 @@ Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
   BeforeAll {
+    Set-Item -LiteralPath 'Function:\pdftk.exe' -Value { $args }
     function Get-Password {
       [CmdletBinding()]
       [OutputType([SecureString])]

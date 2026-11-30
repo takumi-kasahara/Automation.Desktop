@@ -6,6 +6,9 @@ param ()
 Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
+  BeforeAll {
+    Set-Item -LiteralPath 'Function:\7z.exe' -Value { $args }
+  }
   Describe 'Get-ArchivedItem' {
     BeforeAll {
       Mock -CommandName Get-Content -MockWith { [string]::Empty }
