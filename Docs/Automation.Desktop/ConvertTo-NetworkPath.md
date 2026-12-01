@@ -122,15 +122,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The converted UNC network path.
 
-{{ Fill in the Description }}
-
-### System.String
-
-{{ Fill in the Description }}
-
 ## NOTES
 
-This function uses Win32 share information from Get-CimInstance.
+This function uses Win32 share information from `Get-CimInstance`.
 
 ## RELATED LINKS
 

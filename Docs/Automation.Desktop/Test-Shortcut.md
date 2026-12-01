@@ -121,13 +121,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Boolean
 
-True if the shortcut target exists; otherwise
-
-{{ Fill in the Description }}
-
-### System.Boolean
-
-{{ Fill in the Description }}
+True if the shortcut target exists; otherwise, False.
 
 ## NOTES
 

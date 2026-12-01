@@ -326,8 +326,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ## NOTES
 
 This function requires `pdftk.exe` to be available in the system PATH.
-Reference: https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [cat](https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat)

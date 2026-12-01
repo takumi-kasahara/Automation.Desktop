@@ -76,12 +76,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Path(s) to the found application(s).
 
-{{ Fill in the Description }}
-
-### System.String[]
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 {{ Fill in the Notes }}

@@ -47,10 +47,6 @@ function Get-ItemDetail {
 
     Retrieves shell detail fields 0 through 10 for the specified file.
 
-  .OUTPUTS
-    ItemDetail
-      Objects containing the detail index, property name, and corresponding value.
-
   .LINK
     https://learn.microsoft.com/en-us/windows/win32/shell/folder-getdetailsof
   #>
@@ -134,10 +130,6 @@ function Find-Application {
   <#
   .SYNOPSIS
     Finds an application by name in PATH, Program Files, or registered apps.
-
-  .OUTPUTS
-    System.String[]
-      Path(s) to the found application(s).
   #>
   [CmdletBinding()]
   [OutputType([string[]])]
@@ -174,10 +166,6 @@ function Get-Application {
   <#
   .SYNOPSIS
     Gets registered Windows applications from App Paths.
-
-  .OUTPUTS
-    ShellFolder
-      Object containing the application name and path.
 
   .LINK
     https://learn.microsoft.com/en-us/windows/win32/shell/app-registration
@@ -310,10 +298,6 @@ function Get-Startup {
   <#
   .SYNOPSIS
     Gets all startup items from Startup folders and registry.
-
-  .OUTPUTS
-    StartupItem
-      Startup item name and command line.
   #>
   [CmdletBinding()]
   [OutputType([StartupItem])]
@@ -480,10 +464,6 @@ function New-Shortcut {
 
     Creates a desktop shortcut with custom properties including working directory, arguments, description, icon, and hotkey.
 
-  .OUTPUTS
-    System.IO.FileInfo
-      The created shortcut file.
-
   .NOTES
     Returns the created shortcut file object.
 
@@ -599,10 +579,6 @@ function New-UrlShortcut {
 
     Creates a desktop shortcut to the specified website, overwriting any existing shortcut.
 
-  .OUTPUTS
-    System.IO.FileInfo
-      The created .url shortcut file.
-
   .NOTES
     Returns the created shortcut file object.
   #>
@@ -675,10 +651,6 @@ function Get-Shortcut {
     ```powershell
     Get-Shortcut -LiteralPath 'C:\Users\Public\Desktop\Example.lnk'
     ```
-
-  .OUTPUTS
-    System.__ComObject
-      The shortcut COM object.
 
   .NOTES
     Returns the COM shortcut object created by `WScript.Shell`.
@@ -757,7 +729,7 @@ function Test-Shortcut {
 
   .OUTPUTS
     System.Boolean
-      True if the shortcut target exists; otherwise, False.
+
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([bool])]
@@ -853,10 +825,8 @@ function New-NetworkShortcut {
     Creates a Network Shortcuts folder item that points to a specified path.
 
   .DESCRIPTION
-    Creates a folder under the Windows Network Shortcuts
-    folder and configures it with the required desktop.ini settings. Also
-    creates a target shortcut inside the new folder. If the destination already
-    exists, `-Force` removes it before recreating it.
+    Creates a folder under the Windows Network Shortcuts folder and configures it with the required `desktop.ini` settings.
+    Also creates a target shortcut inside the new folder. If the destination already exists, `-Force` removes it before recreating it.
 
   .PARAMETER Path
     Specifies the network share or folder path that the shortcut will point to.
@@ -878,12 +848,8 @@ function New-NetworkShortcut {
 
     Removes the existing network shortcut before creating a new one.
 
-  .OUTPUTS
-    System.IO.DirectoryInfo
-      The created network shortcut folder.
-
   .NOTES
-  The created shortcut is placed in the Windows Network Shortcuts folder.
+    The created shortcut is placed in the Windows Network Shortcuts folder.
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([System.IO.DirectoryInfo])]

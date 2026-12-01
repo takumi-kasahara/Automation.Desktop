@@ -24,15 +24,13 @@ New-MarkdownCommandHelp -ModuleInfo (Get-Module -Name 'Automation.Desktop') -Out
 Get-ChildItem -Filter '*.ps1' |
 ForEach-Object { Get-Command -Name $_ } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $docs -Force }
-
-npx.cmd prettier --write "$docs\**\*.md"
-npx.cmd markdownlint-cli2 --fix "$docs\**\*.md"
+npx.cmd prettier --write "$docs/{,**/}*.md"
+npx.cmd markdownlint-cli2 --fix "$docs/{,**/}*.md"
 
 $scripts = '.\Scripts'
 Get-ChildItem -LiteralPath $scripts -Recurse -Filter '*.ps1' |
 Where-Object -Property Name -In -Value 'Main.ps1', 'Main.RunAs.ps1' -PipelineVariable script |
 ForEach-Object { Get-Command -Name $_ } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $script.Directory -Force }
-
-npx.cmd prettier --write "$scripts\**\*.md"
-npx.cmd markdownlint-cli2 --fix "$scripts\**\*.md"
+npx.cmd prettier --write "$scripts/{,**/}*.md"
+npx.cmd markdownlint-cli2 --fix "$scripts/{,**/}*.md"

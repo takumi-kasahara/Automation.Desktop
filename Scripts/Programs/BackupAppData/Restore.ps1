@@ -31,7 +31,7 @@ Where-Object -Property ProcessName -EQ 'Everything' |
 Stop-Process -Force
 
 # Invoke-Robocopy expanded (no module import required)
-# Always includes /L for dry-run restore preview.
+# Always includes `/L` for dry-run restore preview.
 (Import-PowerShellDataFile -LiteralPath 'Directory.psd1').GetEnumerator() |
 Sort-Object -Property Name |
 ForEach-Object {

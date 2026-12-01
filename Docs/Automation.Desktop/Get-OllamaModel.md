@@ -59,12 +59,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Objects with Id and Name properties representing Ollama models.
 
-{{ Fill in the Description }}
-
-### System.Management.Automation.PSObject[]
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

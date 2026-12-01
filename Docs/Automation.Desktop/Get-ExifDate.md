@@ -160,15 +160,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## OUTPUTS
 
-### System.Management.Automation.PathInfo.
-
-Objects containing the full path and Exif date metadata of each file.
-
-{{ Fill in the Description }}
-
 ### System.Management.Automation.PathInfo
 
-{{ Fill in the Description }}
+Objects containing the full path and Exif date metadata of each file.
 
 ## NOTES
 

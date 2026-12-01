@@ -8,7 +8,7 @@
   Displays progress, writes a log to the TEMP directory.
   Returns an object describing the operation.
   Emits warnings if Robocopy reports a serious error (exit code >= 8).
-  Supports -WhatIf. When specified, Robocopy runs with /L so no files are copied, moved, or deleted.
+  Supports `-WhatIf`, which runs Robocopy with `/L` so no files are copied, moved, or deleted.
 
 .PARAMETER Source
   The source directory path to copy from. Must exist.
@@ -42,11 +42,13 @@
 
 .OUTPUTS
   System.Management.Automation.PSCustomObject
-      Object containing the Source, Destination, and Log properties.
+    Object containing the Source, Destination, and Log properties.
 
 .NOTES
-  Uses /MIR, so files missing in the source are deleted from the destination.
-  Robocopy exit codes: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy#exit-return-codes
+  Uses `/MIR`, so files missing in the source are deleted from the destination.
+
+.LINK
+  https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 #>
 function Invoke-Robocopy {
   [CmdletBinding(SupportsShouldProcess)]
@@ -103,7 +105,6 @@ function Invoke-Robocopy {
     }
     $global:LASTEXITCODE = 0
     Robocopy.exe $Source $Destination @arguments
-    # https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy#exit-return-codes
     if ($LASTEXITCODE -ge 0x8) {
       Write-Warning -Message "Robocopy failed with exit code $LASTEXITCODE."
     }

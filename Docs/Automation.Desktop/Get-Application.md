@@ -76,16 +76,10 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Object containing the application name and path.
 
-{{ Fill in the Description }}
-
-### ShellFolder
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 {{ Fill in the Notes }}
 
 ## RELATED LINKS
 
-- [](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration)
+- [Application Registration](https://learn.microsoft.com/en-us/windows/win32/shell/app-registration)

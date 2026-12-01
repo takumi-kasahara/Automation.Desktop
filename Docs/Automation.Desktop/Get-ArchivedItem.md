@@ -144,12 +144,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 Objects containing the relative path and timestamps of each archived item.
 
-{{ Fill in the Description }}
-
-### ArchivedItem
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 ## RELATED LINKS

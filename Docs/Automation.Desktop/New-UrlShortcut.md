@@ -181,13 +181,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.IO.FileInfo
 
-The created .url shortcut file.
-
-{{ Fill in the Description }}
-
-### System.IO.FileInfo
-
-{{ Fill in the Description }}
+The created `.url` shortcut file.
 
 ## NOTES
 

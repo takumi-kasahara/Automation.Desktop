@@ -1,4 +1,4 @@
-using namespace System.Collections.Generic
+﻿using namespace System.Collections.Generic
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.Security.Cryptography
 using namespace System.Text
@@ -260,10 +260,6 @@ function Compare-Csv {
     ```
 
     Compares two headerless CSV files using generated column names.
-
-  .OUTPUTS
-    CompareCsvMismatch[]
-      Object containing Path, Lines, Hash, and SimilarCandidates properties for a detected mismatch.
 
   .NOTES
     One-sided mismatches include similarity candidates ordered by Levenshtein-based similarity.

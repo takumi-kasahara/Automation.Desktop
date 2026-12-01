@@ -312,7 +312,9 @@ function Join-Pdf {
 
   .NOTES
     This function requires `pdftk.exe` to be available in the system PATH.
-    Reference: https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat
+
+  .LINK
+    https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat
   #>
   [CmdletBinding(SupportsShouldProcess)]
   [OutputType([void])]
@@ -434,7 +436,6 @@ function Join-Pdf {
     if ($PSBoundParameters.ContainsKey('UserPassword')) {
       $passwordArgs += 'user_pw', [NetworkCredential]::new([string]::Empty, $UserPassword).Password
     }
-    # https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat
     pdftk.exe $source cat @passwordArgs output $outputDestination verbose 2>>$log
     if ($isReadOnly -and $Force) {
       (Get-Item -LiteralPath $outputDestination -Force).IsReadOnly = $true
@@ -484,7 +485,7 @@ function Split-Pdf {
     Split-Pdf -Path 'C:\docs\manual.pdf' -Destination 'C:\dir\page_%04d.pdf'
     ```
 
-    Splits manual.pdf into numbered page files in C:\dir.
+    Splits manual.pdf into numbered page files in `C:\dir`.
 
   .EXAMPLE
     ```powershell

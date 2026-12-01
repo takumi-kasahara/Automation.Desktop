@@ -30,12 +30,9 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Creates a folder under the Windows Network Shortcuts
-folder and configures it with the required desktop.ini settings.
-Also
-creates a target shortcut inside the new folder.
-If the destination already
-exists, `-Force` removes it before recreating it.
+Creates a folder under the Windows Network Shortcuts folder and configures it with the required `desktop.ini` settings.
+Also creates a target shortcut inside the new folder.
+If the destination already exists, `-Force` removes it before recreating it.
 
 ## EXAMPLES
 
@@ -157,12 +154,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 ### System.IO.DirectoryInfo
 
 The created network shortcut folder.
-
-{{ Fill in the Description }}
-
-### System.IO.DirectoryInfo
-
-{{ Fill in the Description }}
 
 ## NOTES
 

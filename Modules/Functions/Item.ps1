@@ -90,10 +90,6 @@ function Get-DuplicateFile {
     ```
 
     Returns duplicate files in C:\dir, sorted by CreationTime and LastWriteTime in descending order, skipping the first 2 items in each duplicate group.
-
-  .OUTPUTS
-    System.IO.FileInfo
-      Objects for duplicate files only.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([System.IO.FileInfo])]
@@ -191,10 +187,6 @@ function Get-EmptyDirectory {
     ```
 
     Returns empty directories directly below C:\dir when searching recursively.
-
-  .OUTPUTS
-    System.IO.DirectoryInfo
-      Objects for directories that have no child items.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([System.IO.DirectoryInfo])]
@@ -296,10 +288,6 @@ function Measure-Directory {
     ```
 
     Measures child directories and includes their most recently modified files, large files, long names, and similar directory names.
-
-  .OUTPUTS
-    MeasureDirectoryInfo
-      Objects containing requested directory statistics and metadata summaries.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([MeasureDirectoryInfo])]
@@ -1019,12 +1007,11 @@ function Export-ItemDate {
     Exports file and directory timestamps to a JSON file.
 
   .DESCRIPTION
-    Reads the CreationTime, LastWriteTime, and LastAccessTime of one or more files or directories specified by Path or LiteralPath and writes them to a JSON file specified by Destination.
+    Reads the CreationTime, LastWriteTime, and LastAccessTime of one or more files or folders specified by Path or LiteralPath and writes them to a JSON file specified by Destination.
     Supports wildcards via -Path and literal paths via `-LiteralPath`.
-    When an input item is a directory, recursively enumerates every file within it, including files in subfolders, and exports each file's timestamps.
-    The Path property in the JSON output is written as a path relative to a base directory.
-    When the input is a directory, the base directory is the parent of that directory, so the exported paths include the directory name (for example 'dir\file.txt').
-    When the input is one or more files, the base directory is their common parent directory, so the data can be re-applied on another machine or under a different root.
+    When an input item is a folder, recursively enumerates every file within it, including files in subfolders, and exports each file's timestamps.
+    The Path property in the JSON output is written relative to a base path, which is the parent of the input folder, or the common parent when the input is one or more files.
+    This keeps the exported paths portable, for example 'dir\file.txt' when the input is 'C:\dir', so the data can be re-applied on another machine or under a different root.
     Use `-Force` to overwrite an existing destination file, or `-NoClobber` to fail if the destination already exists.
 
   .PARAMETER Path
@@ -1068,11 +1055,6 @@ function Export-ItemDate {
     ```
 
     Exports the CreationTime, LastWriteTime, and LastAccessTime of every file under C:\dir, including files in subfolders, to a single JSON file.
-
-  .OUTPUTS
-    System.IO.FileInfo[].
-      Returns one FileInfo object per output file. When -Destination is supplied, a single-element array is returned.
-      When -Destination is omitted, one element is returned per input directory.
 
   .NOTES
     This function supports ShouldProcess and can be used with -WhatIf and -Confirm.
@@ -1221,15 +1203,11 @@ function Import-ItemDate {
 
     Applies the timestamp data and returns the FileInfo objects for the updated files.
 
-  .OUTPUTS
-    System.IO.FileInfo
-      When `-PassThru` is specified, returns a FileInfo object for each successfully updated file.
-
   .NOTES
     This function supports ShouldProcess and can be used with -WhatIf and -Confirm.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet', SupportsShouldProcess)]
-  [OutputType([void])]
+  [OutputType([System.IO.FileInfo], [void])]
   param (
     [Alias('FilePath', 'FullName')]
     [Parameter(Mandatory, Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]

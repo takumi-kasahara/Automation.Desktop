@@ -22,7 +22,7 @@ function ConvertTo-Qdf {
   .DESCRIPTION
   Converts a PDF file to QDF format using QPDF.
   Uses `qpdf.exe` to perform the conversion.
-  Supports -WhatIf for previewing changes without execution.
+  Supports `-WhatIf` for previewing changes without execution.
 
   .PARAMETER Path
     Specifies the path of the PDF file to convert.
@@ -47,7 +47,7 @@ function ConvertTo-Qdf {
     ConvertTo-Qdf -Path 'C:\docs\manual.pdf' -Destination 'C:\dir\manual.qdf'
     ```
 
-    Converts manual.pdf to an editable QDF file in C:\dir.
+    Converts manual.pdf to an editable QDF file in `C:\dir`.
 
   .EXAMPLE
     ```powershell
@@ -129,7 +129,7 @@ function ConvertFrom-Qdf {
   .DESCRIPTION
   Converts a QDF file back to PDF format using QPDF.
   Uses `qpdf.exe` to perform the conversion.
-  Supports -WhatIf for previewing changes without execution.
+  Supports `-WhatIf` for previewing changes without execution.
 
   .PARAMETER Path
     Specifies the path of the QDF file to convert.

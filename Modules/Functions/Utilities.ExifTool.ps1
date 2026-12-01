@@ -37,10 +37,6 @@ function Get-ExifDate {
     ```
 
     Returns EXIF timestamps for the specified file in JSON format.
-
-  .OUTPUTS
-    System.Management.Automation.PathInfo.
-      Objects containing the full path and Exif date metadata of each file.
   #>
   [CmdletBinding(DefaultParameterSetName = 'PathSet')]
   [OutputType([System.Management.Automation.PathInfo])]

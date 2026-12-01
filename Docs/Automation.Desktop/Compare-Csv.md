@@ -207,13 +207,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### CompareCsvMismatch[]
 
-Object containing Path
-
-{{ Fill in the Description }}
-
-### CompareCsvMismatch[]
-
-{{ Fill in the Description }}
+Object containing Path, Lines, Hash, and SimilarCandidates properties for a detected mismatch.
 
 ## NOTES
 

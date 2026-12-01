@@ -122,12 +122,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 The shortcut COM object.
 
-{{ Fill in the Description }}
-
-### System.__ComObject
-
-{{ Fill in the Description }}
-
 ## NOTES
 
 Returns the COM shortcut object created by `WScript.Shell`.

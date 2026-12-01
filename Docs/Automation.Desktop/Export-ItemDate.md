@@ -38,12 +38,11 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Reads the CreationTime, LastWriteTime, and LastAccessTime of one or more files or directories specified by Path or LiteralPath and writes them to a JSON file specified by Destination.
+Reads the CreationTime, LastWriteTime, and LastAccessTime of one or more files or folders specified by Path or LiteralPath and writes them to a JSON file specified by Destination.
 Supports wildcards via -Path and literal paths via `-LiteralPath`.
-When an input item is a directory, recursively enumerates every file within it, including files in subfolders, and exports each file's timestamps.
-The Path property in the JSON output is written as a path relative to a base directory.
-When the input is a directory, the base directory is the parent of that directory, so the exported paths include the directory name (for example 'dir\file.txt').
-When the input is one or more files, the base directory is their common parent directory, so the data can be re-applied on another machine or under a different root.
+When an input item is a folder, recursively enumerates every file within it, including files in subfolders, and exports each file's timestamps.
+The Path property in the JSON output is written relative to a base path, which is the parent of the input folder, or the common parent when the input is one or more files.
+This keeps the exported paths portable, for example 'dir\file.txt' when the input is 'C:\dir', so the data can be re-applied on another machine or under a different root.
 Use `-Force` to overwrite an existing destination file, or `-NoClobber` to fail if the destination already exists.
 
 ## EXAMPLES
@@ -250,15 +249,10 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## OUTPUTS
 
-### System.IO.FileInfo[].
-
-Returns one FileInfo object per output file. When -Destination is supplied
-
-{{ Fill in the Description }}
-
 ### System.IO.FileInfo[]
 
-{{ Fill in the Description }}
+Returns one FileInfo object per output file. When `-Destination` is supplied, a single-element array is returned.
+When `-Destination` is omitted, one element is returned per input directory.
 
 ## NOTES
 

@@ -227,15 +227,9 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Management.Automation.PSObject
 
-When PassThru is specified.
-
-{{ Fill in the Description }}
+When `-PassThru` is specified.
 
 ### System.Void
-
-{{ Fill in the Description }}
-
-### System.Management.Automation.PSObject
 
 {{ Fill in the Description }}
 
