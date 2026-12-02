@@ -6,6 +6,9 @@ param ()
 Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
+  BeforeAll {
+    Set-Item -LiteralPath 'Function:\where.exe' -Value { $args }
+  }
   Describe 'Get-ItemDetail' {
     BeforeAll {
       Mock -CommandName Get-Item -MockWith { [PSCustomObject]@{ FullName = 'C:\dir\file.txt' } }

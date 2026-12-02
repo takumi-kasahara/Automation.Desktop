@@ -7,6 +7,8 @@ Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
   BeforeAll {
+    Set-Item -LiteralPath 'Function:\qpdf.exe' -Value { $args }
+    Set-Item -LiteralPath 'Function:\fix-qdf.exe' -Value { $args }
     function Get-Password {
       [CmdletBinding()]
       [OutputType([SecureString])]
@@ -346,7 +348,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -Path 'C:\docs\*.pdf' -Confirm:$false
 
@@ -357,7 +359,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         'C:\docs\*.pdf' | Unblock-Pdf -Confirm:$false
 
@@ -367,7 +369,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         [PSCustomObject]@{ Path = 'C:\docs\*.pdf' } | Unblock-Pdf -Confirm:$false
 
@@ -377,7 +379,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\manual.pdf' -Confirm:$false
 
@@ -392,7 +394,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         [PSCustomObject]@{ LiteralPath = 'C:\docs\manual.pdf' } | Unblock-Pdf -Confirm:$false
 
@@ -404,7 +406,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\manual.pdf' -OwnerPassword (Get-Password -Text 'owner123') -Confirm:$false
 
@@ -414,7 +416,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\manual.pdf' -UserPassword (Get-Password -Text 'user123') -Confirm:$false
 
@@ -426,7 +428,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\manual.pdf' -WhatIf
 
@@ -437,7 +439,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'R = 6'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\manual.pdf' -Confirm:$false
 
@@ -449,7 +451,7 @@ InModuleScope 'Automation.Desktop' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-encryption' } -MockWith {
           return 'File is not encrypted'
         }
-        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' } -MockWith { }
+        Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--decrypt' }
 
         Unblock-Pdf -LiteralPath 'C:\docs\plain.pdf' -Confirm:$false
 

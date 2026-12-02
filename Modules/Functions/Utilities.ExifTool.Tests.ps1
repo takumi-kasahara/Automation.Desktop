@@ -5,6 +5,9 @@ param ()
 Set-StrictMode -Version Latest
 
 InModuleScope 'Automation.Desktop' {
+  BeforeAll {
+    Set-Item -LiteralPath 'Function:\ExifTool.exe' -Value { $args }
+  }
   Describe 'Get-ExifDate' {
     BeforeAll {
       Mock -CommandName Get-Content -MockWith { [string]::Empty }
