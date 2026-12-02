@@ -1,5 +1,7 @@
 ﻿using module .\..\Automation.Desktop.psd1
 using namespace System.Management.Automation
+using namespace System.Security.AccessControl
+using namespace System.Security.Principal
 
 [CmdletBinding()]
 param ()
@@ -438,6 +440,136 @@ InModuleScope 'Automation.Desktop' {
         }
 
         Test-ArchiveExtension -Path 'C:\docs\missing.*' | Should -BeFalse
+      }
+    }
+  }
+  Describe 'Test-IsWritableByNonAdmin' {
+    BeforeAll {
+      Mock -CommandName Test-Path -MockWith { $true }
+      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Program Files\*' } -MockWith {
+        [PSCustomObject]@{
+          FullName      = 'C:\Program Files\Safe'
+          PSIsContainer = $true
+        }
+      }
+      Mock -CommandName Get-Item -ParameterFilter {
+        $LiteralPath -in @(
+          'C:\Program Files\Safe'
+          'C:\Program Files\Writable'
+          'C:\Program Files\Authenticated'
+          'C:\Program Files\Denied'
+          'C:\Program Files\Inherited'
+          'C:\Program Files\NoRules'
+          'C:\Program Files\Unreadable'
+          'C:\Program Files\tool.exe'
+        )
+      } -MockWith {
+        [PSCustomObject]@{
+          FullName      = $LiteralPath
+          PSIsContainer = $LiteralPath -notlike '*.exe'
+        }
+      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Missing' } -MockWith {
+        throw [ItemNotFoundException]::new('Not found')
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Safe' } -MockWith {
+        [PSCustomObject]@{
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ReadAndExecute, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Writable' } -MockWith {
+        [PSCustomObject]@{
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-1-0'), [FileSystemRights]::Modify, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Authenticated' } -MockWith {
+        [PSCustomObject]@{
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-11').Translate([NTAccount]), [FileSystemRights]::Write, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Denied' } -MockWith {
+        [PSCustomObject]@{
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::Modify, [AccessControlType]::Deny)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Inherited' } -MockWith {
+        [PSCustomObject]@{
+          Access = @(
+            [FileSystemAccessRule]::new(
+              [SecurityIdentifier]::new('S-1-5-32-545'),
+              [FileSystemRights]::Modify,
+              [InheritanceFlags]::ContainerInherit,
+              [PropagationFlags]::InheritOnly,
+              [AccessControlType]::Allow
+            )
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\NoRules' } -MockWith {
+        [PSCustomObject]@{
+          Access = @()
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Unreadable' } -MockWith {
+        throw [System.UnauthorizedAccessException]::new('Denied')
+      }
+    }
+    Context 'ParameterSetName' {
+      It 'returns false for a safe directory by Path with wildcards' {
+        Test-IsWritableByNonAdmin -Path 'C:\Program Files\*' | Should -BeFalse
+      }
+      It 'returns false by Path with ValueFromPipeline' {
+        'C:\Program Files\*' | Test-IsWritableByNonAdmin | Should -BeFalse
+      }
+      It 'returns false by Path with ValueFromPipelineByPropertyName' {
+        [PSCustomObject]@{ Path = 'C:\Program Files\*' } | Test-IsWritableByNonAdmin | Should -BeFalse
+      }
+      It 'returns true by LiteralPath' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+      }
+      It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
+        [PSCustomObject]@{ LiteralPath = 'C:\Program Files\Writable' } | Test-IsWritableByNonAdmin | Should -BeTrue
+      }
+    }
+    Context 'Access rules' {
+      It 'returns false when only administrators have write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Safe' | Should -BeFalse
+      }
+      It 'returns true when Everyone has write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+      }
+      It 'returns true when Authenticated Users has write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Authenticated' | Should -BeTrue
+      }
+      It 'returns false when write access is denied' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Denied' | Should -BeFalse
+      }
+      It 'returns false when rules only apply to child objects' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Inherited' | Should -BeFalse
+      }
+    }
+    Context 'Edge cases' {
+      It 'returns true when the ACL has no access rules' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\NoRules' | Should -BeTrue
+      }
+      It 'returns true when the ACL cannot be read' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Unreadable' | Should -BeTrue
+      }
+      It 'returns true when the path cannot be resolved' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Missing' | Should -BeTrue
+      }
+      It 'returns true for a file' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\tool.exe' | Should -BeTrue
       }
     }
   }

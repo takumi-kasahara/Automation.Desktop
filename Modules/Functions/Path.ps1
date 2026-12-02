@@ -2,6 +2,8 @@
 using namespace System.Globalization
 using namespace System.IO
 using namespace System.Management.Automation
+using namespace System.Security.AccessControl
+using namespace System.Security.Principal
 using namespace System.Text
 
 Set-StrictMode -Version Latest
@@ -553,6 +555,135 @@ function Test-ArchiveExtension {
         return ([WildcardPattern]::Escape($_.FullName) | Split-Path -Extension) -imatch '^\.(7z|ace|arj|bz2|cab|gz|gzip|jar|r00|r01|r02|r03|r04|r05|r06|r07|r08|r09|r10|r11|r12|r13|r14|r15|r16|r17|r18|r19|r20|r21|r22|r23|r24|r25|r26|r27|r28|r29|rar|tar|tgz|z|zip)$'
       }
     ).Count -gt 0
+  }
+}
+function Test-IsWritableByNonAdmin {
+  <#
+  .SYNOPSIS
+    Tests whether a directory can be written by non-administrator principals.
+
+  .DESCRIPTION
+    Inspects the discretionary access control list of each specified directory and returns `$true` when an allow rule grants write access to a broad, non-administrator identity such as Everyone, Authenticated Users, or BUILTIN\Users.
+    Use this test before adding a directory to a machine-wide search path so that a user-writable location cannot be used to hijack executable or library loading.
+    Allow rules that apply only to child objects are ignored.
+    A directory that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
+
+  .PARAMETER Path
+    Specifies wildcard-compatible directory paths to test.
+
+  .PARAMETER LiteralPath
+    Specifies literal directory paths to test.
+
+  .EXAMPLE
+    ```powershell
+    Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\7-Zip'
+    ```
+
+    Returns `$false` when only administrators can write to the directory.
+
+  .EXAMPLE
+    ```powershell
+    Test-IsWritableByNonAdmin -LiteralPath 'C:\Users\User\AppData\Local\Tools'
+    ```
+
+    Returns `$true` because BUILTIN\Users can write to the directory.
+  .LINK
+    https://learn.microsoft.com/en-us/windows/win32/secauthz/well-known-sids
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet')]
+  [OutputType([bool])]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -IsValid })]
+    [string[]]
+    $LiteralPath
+  )
+  begin {
+    $writeRights = [FileSystemRights]::Write -bor
+    [FileSystemRights]::DeleteSubdirectoriesAndFiles -bor
+    [FileSystemRights]::ChangePermissions -bor
+    [FileSystemRights]::TakeOwnership
+    $broadPrincipals = @(
+      'S-1-1-0' # Everyone
+      'S-1-2-1' # CONSOLE LOGON
+      'S-1-5-2' # NETWORK
+      'S-1-5-3' # BATCH
+      'S-1-5-4' # INTERACTIVE
+      'S-1-5-6' # SERVICE
+      'S-1-5-7' # ANONYMOUS LOGON
+      'S-1-5-11' # Authenticated Users
+      'S-1-5-32-545' # BUILTIN\Users
+      'S-1-5-32-546' # BUILTIN\Guests
+      'S-1-5-32-555' # BUILTIN\Remote Desktop Users
+      'S-1-15-2-1' # ALL APPLICATION PACKAGES
+      'S-1-15-2-2' # ALL RESTRICTED APPLICATION PACKAGES
+    )
+  }
+  process {
+    $targets = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+      'PathSet' {
+        $Path
+      }
+      'LiteralPathSet' {
+        $LiteralPath
+      }
+    }
+    $targets |
+    ForEach-Object {
+      $targetPath = $_
+      try {
+        $items = @(
+          switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+            'PathSet' {
+              Get-Item -Path $targetPath -Force -ErrorAction Stop
+            }
+            'LiteralPathSet' {
+              Get-Item -LiteralPath $targetPath -Force -ErrorAction Stop
+            }
+          }
+        )
+      } catch {
+        return $true
+      }
+      $items |
+      ForEach-Object {
+        if (-not $_.PSIsContainer) {
+          return $true
+        }
+        try {
+          $acl = Get-Acl -LiteralPath $_.FullName -ErrorAction Stop
+        } catch {
+          return $true
+        }
+        if (@($acl.Access).Count -eq 0) {
+          # A null DACL grants full control to everyone but exposes no access rules.
+          return $true
+        }
+        return @(
+          $acl.Access |
+          Where-Object { $_.AccessControlType -eq [AccessControlType]::Allow } |
+          Where-Object { ($_.FileSystemRights -band $writeRights) -ne 0 } |
+          Where-Object { ($_.PropagationFlags -band [PropagationFlags]::InheritOnly) -eq 0 } |
+          Where-Object {
+            $sid = if ($_.IdentityReference -is [SecurityIdentifier]) {
+              $_.IdentityReference.Value
+            } else {
+              try {
+                $_.IdentityReference.Translate([SecurityIdentifier]).Value
+              } catch {
+                $null
+              }
+            }
+            return $null -ne $sid -and $sid -in $broadPrincipals
+          }
+        ).Count -gt 0
+      }
+    }
   }
 }
 function Test-PdfExtension {
