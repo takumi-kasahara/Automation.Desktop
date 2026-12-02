@@ -36,7 +36,7 @@ Set-Location -LiteralPath $PSScriptRoot
       return $false
     } |
     ForEach-Object { [Environment]::ExpandEnvironmentVariables($_) }
-  ) | Sort-Object -Unique
+  ) | Sort-Object -Stable -Unique -CaseSensitive
   $user | Out-Host
   [Environment]::SetEnvironmentVariable('Path', ($user -join ';'), [EnvironmentVariableTarget]::User)
 }
@@ -59,7 +59,7 @@ Set-Location -LiteralPath $PSScriptRoot
       return $false
     } |
     ForEach-Object { [Environment]::ExpandEnvironmentVariables($_) }
-  ) | Sort-Object -Unique
+  ) | Sort-Object -Stable -Unique -CaseSensitive
   $added = @(
     '7z.exe'
     'AutoHotkey.exe'
@@ -80,12 +80,12 @@ Set-Location -LiteralPath $PSScriptRoot
     if ($parent -and (Test-Path -LiteralPath $parent -PathType Container)) {
       return $parent
     }
-  } | Sort-Object -Unique
+  } | Sort-Object -Stable -Unique -CaseSensitive
   if (@($added).Count -gt 0) {
     $machine += $added
     $added | ForEach-Object { "Added:`t$_" | Out-Host }
   }
-  $machine = $machine | Sort-Object -Unique
+  $machine = $machine | Sort-Object -Stable -Unique -CaseSensitive
   $machine | Out-Host
   [Environment]::SetEnvironmentVariable('Path', ($machine -join ';'), [EnvironmentVariableTarget]::Machine)
 }
