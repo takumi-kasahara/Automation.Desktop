@@ -224,7 +224,7 @@ function Invoke-ShellScript {
       'WSL' {
         $global:LASTEXITCODE = 0
         $windowsPath = $item.FullName.Replace([Path]::DirectorySeparatorChar, [Path]::AltDirectorySeparatorChar)
-        [string]$wslPath = wsl.exe --distribution $selectedProfile.Distro -- wslpath -a -u $windowsPath
+        [string]$wslPath = wsl.exe --distribution $selectedProfile.Distro --exec wslpath -a -u $windowsPath
         if ($global:LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($wslPath)) {
           $PSCmdlet.ThrowTerminatingError([ErrorRecord]::new(
               [InvalidOperationException]::new("Failed to convert '$($item.FullName)' to a WSL path in '$($selectedProfile.Distro)'.")
@@ -234,7 +234,7 @@ function Invoke-ShellScript {
             ))
         }
         $global:LASTEXITCODE = 0
-        $output = wsl.exe --distribution $selectedProfile.Distro -- bash $wslPath
+        $output = wsl.exe --distribution $selectedProfile.Distro --exec bash $wslPath
         if ($global:LASTEXITCODE -ne 0) {
           $PSCmdlet.ThrowTerminatingError([ErrorRecord]::new(
               [InvalidOperationException]::new("The shell script '$($item.FullName)' exited with code $($global:LASTEXITCODE).")
