@@ -206,6 +206,10 @@ ForEach-Object {
 ForEach-Object {
   $destination = $config | Join-Path -ChildPath "$($_.Key).reg"
   reg.exe export "$($_.Value)" "$destination" /y >$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error -Message "Failed to export registry key '$($_.Value)'."
+    return
+  }
   if (Test-Path -LiteralPath $destination) {
     Get-Item -LiteralPath $destination
   }

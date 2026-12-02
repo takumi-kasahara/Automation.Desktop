@@ -181,6 +181,9 @@ if (-not (Test-Path -LiteralPath $root)) {
 }.GetEnumerator() |
 ForEach-Object {
   $destination = $root | Join-Path -ChildPath "$($_.Name).reg"
-  [PSCustomObject]$_
   reg.exe export "$($_.Value)" "$destination" /y
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error -Message "Failed to export registry key '$($_.Value)'."
+    return
+  }
 } | Out-Host

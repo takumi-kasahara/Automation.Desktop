@@ -3,6 +3,10 @@ setlocal enableextensions disabledelayedexpansion
 
 set "ROOT=HKCU\Software\Thingamahoochie\WinMerge"
 reg export "%ROOT%" "%TEMP%\WinMerge.reg" /y
+if errorlevel 1 (
+  echo ERROR: Failed to export "%ROOT%".
+  exit /B %errorlevel%
+)
 reg delete "%ROOT%\Editor" /v "FindText" /f
 reg delete "%ROOT%\Editor" /v "ReplaceText" /f
 reg delete "%ROOT%\Files\DiffFile1" /f

@@ -17,8 +17,13 @@ param ()
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
-reg.exe export 'HKCU\Environment' ($env:TEMP | Join-Path -ChildPath "User.$(Get-Date -Format 'yyyyMMddHHmmss').reg") /y >$null
 & {
+  $backupPath = $env:TEMP | Join-Path -ChildPath "User.$(Get-Date -Format 'yyyyMMddHHmmss').reg"
+  reg.exe export 'HKCU\Environment' $backupPath /y >$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error -Message 'Failed to export user environment.'
+    return
+  }
   $user = @(
     [Environment]::GetEnvironmentVariable('Path', [EnvironmentVariableTarget]::User) -split ';' |
     ForEach-Object { $_.Trim() -replace '\\$' } |
@@ -35,8 +40,13 @@ reg.exe export 'HKCU\Environment' ($env:TEMP | Join-Path -ChildPath "User.$(Get-
   $user | Out-Host
   [Environment]::SetEnvironmentVariable('Path', ($user -join ';'), [EnvironmentVariableTarget]::User)
 }
-reg.exe export 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' ($env:TEMP | Join-Path -ChildPath "Machine.$(Get-Date -Format 'yyyyMMddHHmmss').reg") /y >$null
 & {
+  $backupPath = $env:TEMP | Join-Path -ChildPath "Machine.$(Get-Date -Format 'yyyyMMddHHmmss').reg"
+  reg.exe export 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment' $backupPath /y >$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error -Message 'Failed to export machine environment.'
+    return
+  }
   $machine = @(
     [Environment]::GetEnvironmentVariable('Path', [EnvironmentVariableTarget]::Machine) -split ';' |
     ForEach-Object { $_.Trim() -replace '\\$' } |
