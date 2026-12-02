@@ -20,7 +20,7 @@ title: Get-Application
 ### __AllParameterSets
 
 ```
-Get-Application
+Get-Application -Scope <string> [-Name <string>]
 ```
 
 ## ALIASES
@@ -58,6 +58,27 @@ ParameterSets:
     ValueFromRemainingArguments: false
 DontShow: false
 AcceptedValues: []
+HelpMessage: ''
+```
+
+### -Scope
+
+Specifies the registry hive to read App Paths from: `Machine` for HKLM or `User` for HKCU.
+
+```yaml
+Type: System.String
+DefaultValue: ''
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: true
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: Machine, User
 HelpMessage: ''
 ```
 

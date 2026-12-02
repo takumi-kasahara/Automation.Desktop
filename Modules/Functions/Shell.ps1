@@ -130,6 +130,9 @@ function Find-Application {
   <#
   .SYNOPSIS
     Finds an application by name in PATH, Program Files, or registered apps.
+
+  .PARAMETER Name
+    The application file name to search for.
   #>
   [CmdletBinding()]
   [OutputType([string[]])]
@@ -143,6 +146,11 @@ function Find-Application {
     if ($found.Count -gt 0) {
       return $found
     }
+    Write-Progress -Activity 'Searching in ProgramData directories'
+    $programData = [string[]]@(where.exe /R $env:ProgramData $Name 2>$null)
+    if ($programData.Count -gt 0) {
+      return $programData
+    }
     Write-Progress -Activity 'Searching in Program Files (x64) directories'
     $programFilesX64 = [string[]]@(where.exe /R $env:ProgramFiles $Name 2>$null)
     if ($programFilesX64.Count -gt 0) {
@@ -153,11 +161,6 @@ function Find-Application {
     if ($programFilesX86.Count -gt 0) {
       return $programFilesX86
     }
-    Write-Progress -Activity 'Searching in registered applications'
-    $applications = [string[]]@(Get-Application | Where-Object -Property Name -Like $Name | Select-Object -ExpandProperty Path)
-    if ($applications.Count -gt 0) {
-      return $applications
-    }
   } finally {
     Write-Progress -Completed
   }
@@ -167,27 +170,47 @@ function Get-Application {
   .SYNOPSIS
     Gets registered Windows applications from App Paths.
 
+  .PARAMETER Scope
+    Specifies the registry hive to read App Paths from: 'Machine' for HKLM or 'User' for HKCU.
+
+  .EXAMPLE
+    ```powershell
+    Get-Application -Scope Machine
+    ```
+
+    Gets the applications registered for all users of the machine.
+
   .LINK
     https://learn.microsoft.com/en-us/windows/win32/shell/app-registration
   #>
   [CmdletBinding()]
   [OutputType([ShellFolder])]
-  param ()
+  param (
+    [Parameter(Mandatory)]
+    [ValidateSet('Machine', 'User')]
+    [string]
+    $Scope
+  )
   dynamicparam {
+    $rootKeys = switch ($PSBoundParameters['Scope']) {
+      'Machine' {
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'
+      }
+      'User' {
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
+      }
+      default {
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
+      }
+    }
     $parameter = [Parameter]::new()
     $attributeCollection = [Collection[Attribute]]::new()
     $attributeCollection.Add($parameter)
-    $validateSet = [ValidateSet]::new(
-      (
-        @(
-          'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'
-          'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
-        ) |
-        Get-ChildItem |
-        ForEach-Object { $_.PSChildName }
-      ) -split "`n"
-    )
-    $attributeCollection.Add($validateSet)
+    $names = @($rootKeys | Get-ChildItem | ForEach-Object { $_.PSChildName })
+    if ($names.Count -gt 0) {
+      $attributeCollection.Add([ValidateSet]::new([string[]]$names))
+    }
     $parameterName = 'Name'
     $dynamic = [RuntimeDefinedParameter]::new($parameterName, [string], $attributeCollection)
     $dict = [RuntimeDefinedParameterDictionary]::new()
@@ -195,10 +218,15 @@ function Get-Application {
     return $dict
   }
   begin {
-    $applications = @(
-      'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'
-      'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
-    ) |
+    $rootKey = switch ($Scope) {
+      'Machine' {
+        'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths'
+      }
+      'User' {
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
+      }
+    }
+    $applications = @($rootKey) |
     Get-ChildItem |
     ForEach-Object { $_ } -PipelineVariable regKey |
     ForEach-Object {
