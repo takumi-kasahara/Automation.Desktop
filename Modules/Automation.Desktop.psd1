@@ -65,6 +65,8 @@
     'Update-OllamaModel'
     'Invoke-OllamaModel'
     'Stop-OllamaModel'
+    'Get-ShellProfile'
+    'Invoke-ShellScript'
     #endregion
   )
   CmdletsToExport   = @()

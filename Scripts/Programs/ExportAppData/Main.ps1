@@ -66,7 +66,6 @@ try {
   @(
     'source'
     'settings'
-    'features'
   ) |
   ForEach-Object {
     $command = $_
@@ -210,4 +209,20 @@ ForEach-Object {
   if (Test-Path -LiteralPath $destination) {
     Get-Item -LiteralPath $destination
   }
+}
+
+# Bash
+Get-ShellProfile |
+ForEach-Object {
+  $name = $_.Name
+  $destination = $config | Join-Path -ChildPath "$name.keybindings.inputrc"
+  Invoke-ShellScript -Path '.\keybindings.sh' -Profile $name |
+  Sort-Object -Stable -CaseSensitive |
+  Out-File -LiteralPath $destination
+  Get-Item -LiteralPath $destination
+  $destination = $config | Join-Path -ChildPath "$name.settings.inputrc"
+  Invoke-ShellScript -Path '.\settings.sh' -Profile $name |
+  Sort-Object -Stable -CaseSensitive |
+  Out-File -LiteralPath $destination
+  Get-Item -LiteralPath $destination
 }
