@@ -133,7 +133,10 @@ $applications = @(
     } |
     ForEach-Object { [Environment]::ExpandEnvironmentVariables($_) }
   ) | Sort-Object -Stable -Unique -CaseSensitive
-  $added = @(Get-ApplicationDirectory -Name $applications -Scope User)
+  $added = @(
+    Get-ApplicationDirectory -Name $applications -Scope User |
+    Where-Object { [Environment]::ExpandEnvironmentVariables($_) -notin $user }
+  )
   if ($added.Count -gt 0) {
     $user += $added
     $added | ForEach-Object { "Added: $_" | Out-Host }
@@ -161,9 +164,8 @@ $applications = @(
     } |
     ForEach-Object { [Environment]::ExpandEnvironmentVariables($_) }
   ) | Sort-Object -Stable -Unique -CaseSensitive
-  $added = @(Get-ApplicationDirectory -Name $applications -Scope Machine)
   $added = @(
-    $added |
+    Get-ApplicationDirectory -Name $applications -Scope Machine |
     Where-Object { [Environment]::ExpandEnvironmentVariables($_) -notin $machine }
   )
   if ($added.Count -gt 0) {
