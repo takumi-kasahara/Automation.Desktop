@@ -563,10 +563,12 @@ function Test-IsWritableByNonAdmin {
     Tests whether a directory can be written by non-administrator principals.
 
   .DESCRIPTION
-    Inspects the discretionary access control list of each specified directory and returns `$true` when an allow rule grants write access to a broad, non-administrator identity such as Everyone, Authenticated Users, or BUILTIN\Users.
-    Use this test before adding a directory to a machine-wide search path so that a user-writable location cannot be used to hijack executable or library loading.
-    Allow rules that apply only to child objects are ignored.
-    A directory that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
+    Inspects the owner and discretionary access control list of each specified path and returns `$true` when a principal other than SYSTEM, BUILTIN\Administrators, or TrustedInstaller can control the item.
+    A path is treated as writable when it is owned by an untrusted principal, because the owner can always rewrite the access control list, or when an allow rule grants write, change-permission, or take-ownership rights to any principal that is not one of those trusted identities, including a specific user account or a custom local or domain group.
+    An identity that cannot be resolved to a security identifier is treated as untrusted.
+    Use this test before adding an item to a machine-wide search path so that a user-writable folder cannot be used to hijack executable or library loading.
+    Allow rules that apply only to child objects are ignored, so a CREATOR OWNER rule that only applies to new children does not make the item writable.
+    A path that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
 
   .PARAMETER Path
     Specifies wildcard-compatible directory paths to test.
@@ -604,25 +606,35 @@ function Test-IsWritableByNonAdmin {
     $LiteralPath
   )
   begin {
-    $writeRights = [FileSystemRights]::Write -bor
+    # Rights that let a principal modify the directory contents or take control of the directory itself.
+    $controllingRights = [FileSystemRights]::Write -bor
     [FileSystemRights]::DeleteSubdirectoriesAndFiles -bor
     [FileSystemRights]::ChangePermissions -bor
     [FileSystemRights]::TakeOwnership
-    $broadPrincipals = @(
-      'S-1-1-0' # Everyone
-      'S-1-2-1' # CONSOLE LOGON
-      'S-1-5-2' # NETWORK
-      'S-1-5-3' # BATCH
-      'S-1-5-4' # INTERACTIVE
-      'S-1-5-6' # SERVICE
-      'S-1-5-7' # ANONYMOUS LOGON
-      'S-1-5-11' # Authenticated Users
-      'S-1-5-32-545' # BUILTIN\Users
-      'S-1-5-32-546' # BUILTIN\Guests
-      'S-1-5-32-555' # BUILTIN\Remote Desktop Users
-      'S-1-15-2-1' # ALL APPLICATION PACKAGES
-      'S-1-15-2-2' # ALL RESTRICTED APPLICATION PACKAGES
+    # Only principals that always hold administrator-equivalent rights are trusted.
+    # Every other identity, including a specific user or a custom group, is treated as able to control the directory.
+    $trustedPrincipals = @(
+      'S-1-5-18' # NT AUTHORITY\SYSTEM
+      'S-1-5-32-544' # BUILTIN\Administrators
+      'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464' # NT SERVICE\TrustedInstaller
     )
+    $resolvePrincipal = {
+      param ($IdentityReference)
+      if ($null -eq $IdentityReference) {
+        return $null
+      }
+      $name = [string] $IdentityReference
+      # Get-Acl reports an SDDL-form owner, such as "O:S-1-5-32-544", when the account cannot be resolved by name.
+      $name = $name -replace '^[OG]:', ''
+      if ($name -match '^S-1-') {
+        return $name
+      }
+      try {
+        return ([NTAccount]::new($name)).Translate([SecurityIdentifier]).Value
+      } catch {
+        return $null
+      }
+    }
   }
   process {
     $targets = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
@@ -660,28 +672,45 @@ function Test-IsWritableByNonAdmin {
         } catch {
           return $true
         }
-        if (@($acl.Access).Count -eq 0) {
+        try {
+          $access = @($acl.Access)
+          $hasOwner = [bool] $acl.PSObject.Properties['Owner']
+          $owner = if ($hasOwner) { $acl.Owner } else { $null }
+        } catch {
+          return $true
+        }
+        if ($access.Count -eq 0) {
           # A null DACL grants full control to everyone but exposes no access rules.
           return $true
         }
-        return @(
-          $acl.Access |
-          Where-Object { $_.AccessControlType -eq [AccessControlType]::Allow } |
-          Where-Object { ($_.FileSystemRights -band $writeRights) -ne 0 } |
-          Where-Object { ($_.PropagationFlags -band [PropagationFlags]::InheritOnly) -eq 0 } |
-          Where-Object {
-            $sid = if ($_.IdentityReference -is [SecurityIdentifier]) {
-              $_.IdentityReference.Value
-            } else {
-              try {
-                $_.IdentityReference.Translate([SecurityIdentifier]).Value
-              } catch {
-                $null
-              }
-            }
-            return $null -ne $sid -and $sid -in $broadPrincipals
+        if ($hasOwner) {
+          $ownerSid = & $resolvePrincipal $owner
+          if ($null -eq $ownerSid -or $ownerSid -notin $trustedPrincipals) {
+            # The owner can always rewrite the discretionary access control list.
+            return $true
           }
-        ).Count -gt 0
+        }
+        foreach ($rule in $access) {
+          if ($rule -isnot [FileSystemAccessRule]) {
+            # A rule that cannot be read cannot be established as trusted.
+            return $true
+          }
+          if ($rule.AccessControlType -ne [AccessControlType]::Allow) {
+            continue
+          }
+          if (($rule.FileSystemRights -band $controllingRights) -eq 0) {
+            continue
+          }
+          if (($rule.PropagationFlags -band [PropagationFlags]::InheritOnly) -ne 0) {
+            # The rule applies only to new child objects, such as a CREATOR OWNER rule.
+            continue
+          }
+          $sid = & $resolvePrincipal $rule.IdentityReference
+          if ($null -eq $sid -or $sid -notin $trustedPrincipals) {
+            return $true
+          }
+        }
+        return $false
       }
     }
   }

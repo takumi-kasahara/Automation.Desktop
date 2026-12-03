@@ -36,10 +36,12 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-Inspects the discretionary access control list of each specified directory and returns `$true` when an allow rule grants write access to a broad, non-administrator identity such as Everyone, Authenticated Users, or BUILTIN\Users.
-Use this test before adding a directory to a machine-wide search path so that a user-writable location cannot be used to hijack executable or library loading.
-Allow rules that apply only to child objects are ignored.
-A directory that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
+Inspects the owner and discretionary access control list of each specified path and returns `$true` when a principal other than SYSTEM, BUILTIN\Administrators, or TrustedInstaller can control the item.
+A path is treated as writable when it is owned by an untrusted principal, because the owner can always rewrite the access control list, or when an allow rule grants write, change-permission, or take-ownership rights to any principal that is not one of those trusted identities, including a specific user account or a custom local or domain group.
+An identity that cannot be resolved to a security identifier is treated as untrusted.
+Use this test before adding an item to a machine-wide search path so that a user-writable folder cannot be used to hijack executable or library loading.
+Allow rules that apply only to child objects are ignored, so a CREATOR OWNER rule that only applies to new children does not make the item writable.
+A path that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
 
 ## EXAMPLES
 
@@ -122,7 +124,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### System.Boolean
 
-`$true` when a non-administrator principal can write to the directory.
+`$true` when an untrusted principal can control the directory.
 
 ## NOTES
 
