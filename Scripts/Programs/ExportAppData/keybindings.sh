@@ -14,3 +14,4 @@ shopt -s nullglob
 shopt -s shift_verbose
 
 bind -p
+bind -s
