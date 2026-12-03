@@ -34,7 +34,6 @@ function Test-TrustedDirectory {
   )
   $separator = [IO.Path]::DirectorySeparatorChar
   $roots = @(
-    $env:ProgramData
     $env:ProgramFiles
     ${env:ProgramFiles(x86)}
     $env:SystemRoot
