@@ -19,6 +19,13 @@
     'Export-ItemDate'
     'Import-ItemDate'
     #endregion
+    #region OpenXml.ps1
+    'Get-OpenXmlPackageProperty'
+    'Set-OpenXmlPackageProperty'
+    'Test-SpreadsheetExtension'
+    'Test-PresentationExtension'
+    'Test-WordprocessingExtension'
+    #endregion
     #region Path.psm1
     'Compress-EnvironmentVariable'
     'ConvertTo-LocalPath'
