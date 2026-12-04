@@ -159,6 +159,38 @@ InModuleScope 'Automation.Desktop' {
         Should-Invoke -CommandName ExifTool.exe -ParameterFilter { $args -contains '-recurse' } -Times 1 -Exactly
       }
     }
+    Context 'OpenXml' {
+      BeforeAll {
+        Mock -CommandName ExifTool.exe
+        Mock -CommandName Get-OpenXmlPackageProperty -MockWith {
+          [PSCustomObject]@{
+            Created  = [datetime]'2025-01-02 03:04:05'
+            Modified = [datetime]'2025-01-02 06:07:08'
+          }
+        }
+        Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -match '\.(xlsx|pptx|docx)$' } -MockWith {
+          [PSCustomObject]@{ FullName = $LiteralPath }
+        }
+        Mock -CommandName Resolve-Path -ParameterFilter { $LiteralPath -match '\.(xlsx|pptx|docx)$' } -MockWith {
+          [PSCustomObject]@{ Path = $LiteralPath }
+        }
+      }
+      It 'reads <Extension> package dates without calling ExifTool.exe' -ForEach @(
+        @{ Extension = 'xlsx' }
+        @{ Extension = 'pptx' }
+        @{ Extension = 'docx' }
+      ) {
+        $path = "C:\Photos\IMG_0001.$Extension"
+
+        $result = Get-ExifDate -LiteralPath $path
+
+        $result | Should-BeCollection -Count 1
+        $result[0].Path | Should-BeString $path
+        $result[0].CreationTime | Should-Be ([datetime]'2025-01-02 03:04:05')
+        $result[0].LastWriteTime | Should-Be ([datetime]'2025-01-02 06:07:08')
+        Should-Invoke -CommandName ExifTool.exe -Times 0 -Exactly
+      }
+    }
     Context 'Edge cases' {
       It 'returns no objects when ExifTool returns no metadata rows' {
         Mock -CommandName ExifTool.exe -MockWith {
@@ -175,7 +207,7 @@ InModuleScope 'Automation.Desktop' {
     BeforeAll {
       Mock -CommandName ExifTool.exe
       Mock -CommandName Sync-ItemDate
-      Mock -CommandName Get-Content -MockWith { [string]::Empty }
+      Mock -CommandName Get-Content -MockWith { ::Empty }
       Mock -CommandName Out-File
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
