@@ -198,13 +198,11 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\manual1.pdf' }
-        [PSCustomObject]@{ FullName = 'C:\docs\manual2.pdf' }
+        [IO.FileInfo]::new('C:\docs\manual1.pdf')
+        [IO.FileInfo]::new('C:\docs\manual2.pdf')
       }
       Mock -CommandName Get-Item -ParameterFilter { -not [string]::IsNullOrEmpty($LiteralPath) } -MockWith {
-        [PSCustomObject]@{
-          FullName = $LiteralPath
-        }
+        [IO.FileInfo]::new($LiteralPath)
       }
     }
     Context 'ParameterSetName' {
@@ -331,16 +329,14 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*.pdf' } -MockWith {
-        @(
-          [PSCustomObject]@{ FullName = 'C:\docs\manual1.pdf' }
-          [PSCustomObject]@{ FullName = 'C:\docs\manual2.pdf' }
-        )
+        [IO.FileInfo]::new('C:\docs\manual1.pdf')
+        [IO.FileInfo]::new('C:\docs\manual2.pdf')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\manual.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\manual.pdf' }
+        [IO.FileInfo]::new('C:\docs\manual.pdf')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\plain.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\plain.pdf' }
+        [IO.FileInfo]::new('C:\docs\plain.pdf')
       }
     }
     Context 'ParameterSetName' {

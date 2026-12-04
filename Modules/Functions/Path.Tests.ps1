@@ -82,13 +82,13 @@ InModuleScope 'Automation.Desktop' {
         )
       }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq '\\server\share\*' } -MockWith {
-        [PSCustomObject]@{ FullName = '\\server\share\dir\file.txt' }
+        [IO.FileInfo]::new('\\server\share\dir\file.txt')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq '\\server\share\dir\file.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = '\\server\share\dir\file.txt' }
+        [IO.FileInfo]::new('\\server\share\dir\file.txt')
       }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\local\dir\file.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\local\dir\file.txt' }
+        [IO.FileInfo]::new('C:\local\dir\file.txt')
       }
     }
     AfterAll {
@@ -133,18 +133,10 @@ InModuleScope 'Automation.Desktop' {
           }
         )
       }
-      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\share\dir\*' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\share\dir\file.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\share\dir\file.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\share\dir\file.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $Path -eq '\\server\share\dir\file.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = '\\server\share\dir\file.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\share\dir\file.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\share\dir\file.txt' }
-      }
+      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\share\dir\*' } -MockWith { [IO.FileInfo]::new('C:\share\dir\file.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\share\dir\file.txt' } -MockWith { [IO.FileInfo]::new('C:\share\dir\file.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $Path -eq '\\server\share\dir\file.txt' } -MockWith { [IO.FileInfo]::new('\\server\share\dir\file.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\share\dir\file.txt' } -MockWith { [IO.FileInfo]::new('C:\share\dir\file.txt') }
     }
     AfterAll {
       [Environment]::SetEnvironmentVariable('COMPUTERNAME', $script:oldComputerName, 'Process')
@@ -180,10 +172,10 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName wsl.exe -MockWith { "WSL_PATH:$([string]::Join(' ', $args))" }
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { -not [string]::IsNullOrEmpty($Path) } -MockWith {
-        [PSCustomObject]@{ FullName = $Path }
+        [IO.FileInfo]::new($Path)
       }
       Mock -CommandName Get-Item -ParameterFilter { -not [string]::IsNullOrEmpty($LiteralPath) } -MockWith {
-        [PSCustomObject]@{ FullName = $LiteralPath }
+        [IO.FileInfo]::new($LiteralPath)
       }
     }
     Context 'ParameterSetName' {
@@ -391,19 +383,13 @@ InModuleScope 'Automation.Desktop' {
       }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*' } -MockWith {
         @(
-          [PSCustomObject]@{ FullName = 'C:\docs\archive.zip' }
-          [PSCustomObject]@{ FullName = 'C:\docs\notes.txt' }
+          [IO.FileInfo]::new('C:\docs\archive.zip')
+          [IO.FileInfo]::new('C:\docs\notes.txt')
         )
       }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\archive.zip' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\archive.zip' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\notes.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\notes.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\folder' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\folder' }
-      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\archive.zip' } -MockWith { [IO.FileInfo]::new('C:\docs\archive.zip') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\notes.txt' } -MockWith { [IO.FileInfo]::new('C:\docs\notes.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\folder' } -MockWith { [IO.DirectoryInfo]::new('C:\docs\folder') }
     }
     Context 'ParameterSetName' {
       It 'returns true for archive files by Path with wildcards' {
@@ -735,19 +721,13 @@ InModuleScope 'Automation.Desktop' {
       }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*.pdf' } -MockWith {
         @(
-          [PSCustomObject]@{ FullName = 'C:\docs\manual.pdf' }
-          [PSCustomObject]@{ FullName = 'C:\docs\notes.txt' }
+          [IO.FileInfo]::new('C:\docs\manual.pdf')
+          [IO.FileInfo]::new('C:\docs\notes.txt')
         )
       }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\manual.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\manual.pdf' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\notes.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\notes.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\folder' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\folder' }
-      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\manual.pdf' } -MockWith { [IO.FileInfo]::new('C:\docs\manual.pdf') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\notes.txt' } -MockWith { [IO.FileInfo]::new('C:\docs\notes.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\docs\folder' } -MockWith { [IO.DirectoryInfo]::new('C:\docs\folder') }
     }
     Context 'ParameterSetName' {
       It 'returns true for PDF files by Path with wildcards' {
@@ -807,19 +787,13 @@ InModuleScope 'Automation.Desktop' {
       }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Pictures\*' } -MockWith {
         @(
-          [PSCustomObject]@{ FullName = 'C:\Pictures\photo.jpg' }
-          [PSCustomObject]@{ FullName = 'C:\Pictures\notes.txt' }
+          [IO.FileInfo]::new('C:\Pictures\photo.jpg')
+          [IO.FileInfo]::new('C:\Pictures\notes.txt')
         )
       }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\photo.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Pictures\photo.jpg' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\notes.txt' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Pictures\notes.txt' }
-      }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\folder' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Pictures\folder' }
-      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\photo.jpg' } -MockWith { [IO.FileInfo]::new('C:\Pictures\photo.jpg') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\notes.txt' } -MockWith { [IO.FileInfo]::new('C:\Pictures\notes.txt') }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Pictures\folder' } -MockWith { [IO.DirectoryInfo]::new('C:\Pictures\folder') }
     }
     Context 'ParameterSetName' {
       It 'returns true for picture files by Path with wildcards' {

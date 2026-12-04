@@ -31,7 +31,7 @@ InModuleScope 'Automation.Desktop' {
   }
   Describe 'Get-ItemDetail' {
     BeforeAll {
-      Mock -CommandName Get-Item -MockWith { [PSCustomObject]@{ FullName = 'C:\dir\file.txt' } }
+      Mock -CommandName Get-Item -MockWith { [IO.FileInfo]::new('C:\dir\file.txt') }
       Mock -CommandName Resolve-Path -MockWith { [PSCustomObject]@{ Path = $LiteralPath } }
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName New-Object -ParameterFilter { $ComObject -eq 'Shell.Application' } -MockWith {
@@ -258,7 +258,7 @@ InModuleScope 'Automation.Desktop' {
         { Get-Application -Scope All } | Should-Throw
       }
       It 'returns nothing when the scoped hive has no registered applications' {
-        Mock -CommandName Get-ChildItem -MockWith { }
+        Mock -CommandName Get-ChildItem
 
         $result = @(Get-Application -Scope User)
 
@@ -519,9 +519,7 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Resolve-Path -MockWith { [PSCustomObject]@{ Path = $TargetPath } }
       Mock -CommandName Test-Path -MockWith { $true }
-      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
-      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith { [IO.FileInfo]::new('C:\dir\shortcut.lnk') }
       Mock -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -MockWith {
         $shortcut = [PSCustomObject]@{
           FullName         = $null
@@ -580,7 +578,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'creates a shortcut for each pipeline path' {
         Mock -CommandName Get-Item -ParameterFilter { $Force -and $LiteralPath -like 'C:\dir\*.lnk' } -MockWith {
-          [PSCustomObject]@{ FullName = $LiteralPath }
+          [IO.FileInfo]::new($LiteralPath)
         }
 
         $result = @('C:\dir\first', 'C:\dir\second') | New-Shortcut -TargetPath 'C:\Windows\notepad.exe'
@@ -604,7 +602,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'suppresses ShouldProcess when Force is supplied with Confirm' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         New-Shortcut -Path 'C:\dir\shortcut' -TargetPath 'C:\Windows\notepad.exe' -Force -Confirm | Out-Null
@@ -631,8 +629,7 @@ InModuleScope 'Automation.Desktop' {
           return $shell
         }
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
-        }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk') }
 
         New-Shortcut -Path 'C:\dir\shortcut' -TargetPath 'C:\Windows\notepad.exe' -HotKey 'F5' -WindowStyle Maximum
 
@@ -641,8 +638,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'overwrites existing shortcut when Force is specified' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
-        }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk') }
 
         New-Shortcut -Path 'C:\dir\shortcut.lnk' -TargetPath 'C:\Windows\notepad.exe' -Force | Out-Null
 
@@ -667,7 +663,7 @@ InModuleScope 'Automation.Desktop' {
     Context 'ParameterSetName' {
       It 'appends .url extension when needed' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.url' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.url' }
+          [IO.FileInfo]::new('C:\dir\shortcut.url')
         }
 
         New-UrlShortcut -Path 'C:\dir\shortcut' -TargetPath 'https://example.com' | Out-Null
@@ -676,7 +672,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'creates a URL shortcut for each pipeline path' {
         Mock -CommandName Get-Item -ParameterFilter { $Force -and $LiteralPath -like 'C:\dir\*.url' } -MockWith {
-          [PSCustomObject]@{ FullName = $LiteralPath }
+          [IO.FileInfo]::new($LiteralPath)
         }
 
         $result = @('C:\dir\first', 'C:\dir\second') | New-UrlShortcut -TargetPath 'https://example.com'
@@ -700,7 +696,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'suppresses ShouldProcess when Force is supplied with Confirm' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.url' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.url' }
+          [IO.FileInfo]::new('C:\dir\shortcut.url')
         }
 
         New-UrlShortcut -Path 'C:\dir\shortcut.url' -TargetPath 'https://example.com' -Force -Confirm | Out-Null
@@ -717,7 +713,7 @@ InModuleScope 'Automation.Desktop' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -MockWith {
-        $shortcut = [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+        $shortcut = [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         $shell = [PSCustomObject]@{ Shortcut = $shortcut }
         $shell | Add-Member -MemberType ScriptMethod -Name CreateShortcut -Value { $this.Shortcut }
         return $shell
@@ -726,7 +722,7 @@ InModuleScope 'Automation.Desktop' {
     Context 'ParameterSetName' {
       It 'returns the shortcut object by Path with wildcards' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         Get-Shortcut -Path 'C:\dir\shortcut.lnk' | Should-NotBeNull
@@ -735,7 +731,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'returns the shortcut object by LiteralPath' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         Get-Shortcut -LiteralPath 'C:\dir\shortcut.lnk' | Should-NotBeNull
@@ -746,7 +742,7 @@ InModuleScope 'Automation.Desktop' {
     Context 'Output' {
       It 'returns the shortcut object with FullName property by Path' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
         $result = Get-Shortcut -Path 'C:\dir\shortcut.lnk'
 
@@ -754,7 +750,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'returns the shortcut object with FullName property by LiteralPath' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         $result = Get-Shortcut -LiteralPath 'C:\dir\shortcut.lnk'
@@ -777,7 +773,7 @@ InModuleScope 'Automation.Desktop' {
     Context 'ParameterSetName' {
       It 'returns True when shortcut target exists by Path with wildcards' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\shortcut.lnk' } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         Test-Shortcut -Path 'C:\dir\shortcut.lnk' | Should-BeTrue
@@ -786,7 +782,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'returns True when shortcut target exists by LiteralPath' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         Test-Shortcut -LiteralPath 'C:\dir\shortcut.lnk' | Should-BeTrue
@@ -797,7 +793,7 @@ InModuleScope 'Automation.Desktop' {
     Context 'Output' {
       It 'returns a boolean result by Path' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\shortcut.lnk' } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         $result = Test-Shortcut -Path 'C:\dir\shortcut.lnk'
@@ -806,7 +802,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'returns a boolean result by LiteralPath' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' } -MockWith {
-          [PSCustomObject]@{ FullName = 'C:\dir\shortcut.lnk' }
+          [IO.FileInfo]::new('C:\dir\shortcut.lnk')
         }
 
         $result = Test-Shortcut -LiteralPath 'C:\dir\shortcut.lnk'
@@ -860,7 +856,7 @@ InModuleScope 'Automation.Desktop' {
   }
   Describe 'New-NetworkShortcut' {
     BeforeAll {
-      Mock -CommandName New-Shortcut -MockWith { [PSCustomObject]@{ FullName = 'C:\network\target.lnk' } }
+      Mock -CommandName New-Shortcut -MockWith { [IO.FileInfo]::new('C:\network\target.lnk') }
       Mock -CommandName Out-File
       Mock -CommandName Set-ItemProperty
       Mock -CommandName Test-Path -ParameterFilter { $IsValid -eq $true } -MockWith { $true }
@@ -871,14 +867,14 @@ InModuleScope 'Automation.Desktop' {
           [string]
           $Path
         )
-        [PSCustomObject]@{ FullName = $Path }
+        [IO.FileInfo]::new($Path)
       }
       Mock -CommandName Get-Item -MockWith {
         param (
           [string]
           $LiteralPath
         )
-        [PSCustomObject]@{ FullName = $LiteralPath }
+        [IO.FileInfo]::new($LiteralPath)
       }
     }
     Context 'ParameterSetName' {

@@ -28,8 +28,8 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\manual1.pdf' }
-        [PSCustomObject]@{ FullName = 'C:\docs\manual2.pdf' }
+        [IO.FileInfo]::new('C:\docs\manual1.pdf')
+        [IO.FileInfo]::new('C:\docs\manual2.pdf')
       }
       Mock -CommandName Get-Item -ParameterFilter { -not [string]::IsNullOrEmpty($LiteralPath) } -MockWith {
         [PSCustomObject]@{
