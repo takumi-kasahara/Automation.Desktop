@@ -20,6 +20,10 @@ goto :end
 :process
 set "ROOT=HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\NetworkList"
 reg export "%ROOT%" "%TEMP%\NetworkList.reg" /y
+if errorlevel 1 (
+  echo ERROR: Failed to export "%ROOT%".
+  exit /B %errorlevel%
+)
 reg delete "%ROOT%" /f
 shutdown /g
 

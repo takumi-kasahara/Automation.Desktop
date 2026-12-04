@@ -8,6 +8,26 @@ Set-StrictMode -Version Latest
 InModuleScope 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\where.exe' -Value { $args }
+    function Get-AppPathsKey {
+      [CmdletBinding()]
+      [OutputType([PSCustomObject])]
+      param (
+        [string]
+        $Name,
+        [string]
+        $Path
+      )
+      $key = [PSCustomObject]@{
+        PSChildName = $Name
+        Path        = $Path
+      }
+      $key | Add-Member -MemberType ScriptMethod -Name GetValue -Value {
+        param ($name)
+        [void]$name
+        '"{0}"' -f $this.Path
+      }
+      return $key
+    }
   }
   Describe 'Get-ItemDetail' {
     BeforeAll {
@@ -134,45 +154,66 @@ InModuleScope 'Automation.Desktop' {
             'C:\Windows\notepad.exe'
           }
         }
-        Mock -CommandName Get-Application
 
         $result = @(Find-Application -Name 'notepad.exe')
 
         $result | Should-BeCollection -Count 1
         $result[0] | Should-BeString 'C:\Windows\notepad.exe'
-        Should-Invoke -CommandName Get-Application -Times 0 -Exactly
+        Should-Invoke -CommandName where.exe -Times 1 -Exactly
       }
-      It 'returns applications found in Program Files when PATH search fails' {
+      It 'returns applications found in ProgramData when PATH search fails' {
         Mock -CommandName where.exe -MockWith {
-          if ($args[0] -eq '/r' -and $args[1] -eq $env:ProgramFiles) {
+          if ($args[0] -eq '/R' -and $args[1] -eq $env:ProgramData) {
+            'C:\ProgramData\Example\app.exe'
+          }
+        }
+
+        $result = @(Find-Application -Name 'app.exe')
+
+        $result | Should-BeCollection -Count 1
+        $result[0] | Should-BeString 'C:\ProgramData\Example\app.exe'
+        Should-Invoke -CommandName where.exe -Times 2 -Exactly
+      }
+      It 'returns applications found in Program Files when PATH and ProgramData searches fail' {
+        Mock -CommandName where.exe -MockWith {
+          if ($args[0] -eq '/R' -and $args[1] -eq $env:ProgramFiles) {
             'C:\Program Files\Example\app.exe'
           }
         }
-        Mock -CommandName Get-Application
-        Mock -CommandName Test-Path -MockWith { $true }
 
         $result = @(Find-Application -Name 'app.exe')
 
         $result | Should-BeCollection -Count 1
         $result[0] | Should-BeString 'C:\Program Files\Example\app.exe'
-
-        Should-Invoke -CommandName Get-Application -Times 0 -Exactly
+        Should-Invoke -CommandName where.exe -Times 3 -Exactly
       }
-      It 'returns registered applications when all where.exe searches fail' {
-        Mock -CommandName where.exe -MockWith { @() }
-        Mock -CommandName Test-Path -MockWith { $true }
-        Mock -CommandName Get-Application -MockWith {
-          [PSCustomObject]@{
-            Name = 'notepad.exe'
-            Path = 'C:\Program Files\notepad.exe'
+      It 'returns applications found in Program Files (x86) when other searches fail' {
+        Mock -CommandName where.exe -MockWith {
+          if ($args[0] -eq '/R' -and $args[1] -eq ${env:ProgramFiles(x86)}) {
+            'C:\Program Files (x86)\Example\app.exe'
           }
         }
 
-        $result = @(Find-Application -Name 'notepad.exe')
+        $result = @(Find-Application -Name 'app.exe')
 
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-BeString 'C:\Program Files\notepad.exe'
-        Should-Invoke -CommandName Get-Application -Times 1 -Exactly
+        $result[0] | Should-BeString 'C:\Program Files (x86)\Example\app.exe'
+        Should-Invoke -CommandName where.exe -Times 4 -Exactly
+      }
+      It 'returns nothing without searching registered applications' {
+        Mock -CommandName where.exe -MockWith { @() }
+        Mock -CommandName Get-Application -MockWith {
+          [PSCustomObject]@{
+            Name = 'userapp.exe'
+            Path = 'C:\Users\Test\userapp.exe'
+          }
+        }
+
+        $result = @(Find-Application -Name 'userapp.exe')
+
+        $result | Should-BeCollection -Count 0
+        Should-Invoke -CommandName where.exe -Times 4 -Exactly
+        Should-Invoke -CommandName Get-Application -Times 0 -Exactly
       }
     }
   }
@@ -181,47 +222,70 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-ChildItem -MockWith {
         param ($Path)
-        if ($Path -eq 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths') {
-          $app1 = [PSCustomObject]@{ PSChildName = 'notepad.exe' }
-          $app1 | Add-Member -MemberType ScriptMethod -Name GetValue -Value {
-            param ($name)
-            [void]$name
-            '"C:\Program Files\notepad.exe"'
+        switch -Exact ($Path) {
+          'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths' {
+            return @(
+              (Get-AppPathsKey -Name 'notepad.exe' -Path 'C:\Program Files\notepad.exe')
+              (Get-AppPathsKey -Name 'calc.exe' -Path 'C:\Program Files\calc.exe')
+            )
           }
-          $app2 = [PSCustomObject]@{ PSChildName = 'calc.exe' }
-          $app2 | Add-Member -MemberType ScriptMethod -Name GetValue -Value {
-            param ($name)
-            [void]$name
-            '"C:\Program Files\calc.exe"'
+          'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths' {
+            return @(
+              (Get-AppPathsKey -Name 'userapp.exe' -Path 'C:\Users\Test\userapp.exe')
+            )
           }
-          return @($app1, $app2)
         }
       }
     }
-    Context 'ParameterSetName' {
-      It 'returns registered applications from App Paths' {
-        Get-Application | Should-BeCollection -Count 2
+    Context 'Scope' {
+      It 'returns only machine applications when Scope is Machine' {
+        $result = Get-Application -Scope Machine
+
+        $result | Should-BeCollection -Count 2
+        $result.Name | Should-ContainCollection 'notepad.exe'
+        $result.Name | Should-ContainCollection 'calc.exe'
+        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $Path -like 'HKCU:\*' } -Times 0 -Exactly
       }
+      It 'returns only user applications when Scope is User' {
+        $result = Get-Application -Scope User
+
+        $result | Should-BeCollection -Count 1
+        $result[0].Name | Should-BeString 'userapp.exe'
+        $result[0].Path | Should-BeString 'C:\Users\Test\userapp.exe'
+        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $Path -like 'HKLM:\*' } -Times 0 -Exactly
+      }
+      It 'throws when Scope is not supported' {
+        { Get-Application -Scope All } | Should-Throw
+      }
+      It 'returns nothing when the scoped hive has no registered applications' {
+        Mock -CommandName Get-ChildItem -MockWith { }
+
+        $result = @(Get-Application -Scope User)
+
+        $result | Should-BeCollection -Count 0
+      }
+    }
+    Context 'Name' {
       It 'returns the requested application by Name' {
-        Get-Application -Name 'notepad.exe' | Should-BeCollection -Count 1
+        Get-Application -Scope Machine -Name 'notepad.exe' | Should-BeCollection -Count 1
+      }
+      It 'returns the requested application with Name and Path properties' {
+        $result = Get-Application -Scope Machine -Name 'notepad.exe'
+
+        $result | Should-BeCollection -Count 1
+        $result[0].Name | Should-BeString 'notepad.exe'
+        $result[0].Path | Should-BeString 'C:\Program Files\notepad.exe'
       }
     }
     Context 'Output' {
       It 'returns applications with Name and Path properties' {
-        $result = Get-Application
+        $result = Get-Application -Scope Machine
 
         $result | Should-BeCollection -Count 2
         $result.Name | Should-ContainCollection 'notepad.exe'
         $result.Name | Should-ContainCollection 'calc.exe'
         $result.Path | Should-ContainCollection 'C:\Program Files\notepad.exe'
         $result.Path | Should-ContainCollection 'C:\Program Files\calc.exe'
-      }
-      It 'returns the requested application with Name and Path properties' {
-        $result = Get-Application -Name 'notepad.exe'
-
-        $result | Should-BeCollection -Count 1
-        $result[0].Name | Should-BeString 'notepad.exe'
-        $result[0].Path | Should-BeString 'C:\Program Files\notepad.exe'
       }
     }
   }

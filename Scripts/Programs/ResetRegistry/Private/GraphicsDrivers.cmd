@@ -29,6 +29,10 @@ exit /B %errorlevel%
 
 :export
   reg export "%~1" "%~2" /y
+  if errorlevel 1 (
+    echo ERROR: Failed to export "%~1".
+    exit /B %errorlevel%
+  )
   reg delete "%~1" /f
-exit /B
+exit /B %errorlevel%
 :: end export

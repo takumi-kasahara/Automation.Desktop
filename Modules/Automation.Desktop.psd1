@@ -27,6 +27,7 @@
     'Get-NormalizedPath'
     'Move-NormalizedPath'
     'Test-ArchiveExtension'
+    'Test-IsWritableByNonAdmin'
     'Test-PdfExtension'
     'Test-PictureExtension'
     #endregion

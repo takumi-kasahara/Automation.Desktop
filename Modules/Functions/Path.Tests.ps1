@@ -1,5 +1,7 @@
 ﻿using module .\..\Automation.Desktop.psd1
 using namespace System.Management.Automation
+using namespace System.Security.AccessControl
+using namespace System.Security.Principal
 
 [CmdletBinding()]
 param ()
@@ -438,6 +440,278 @@ InModuleScope 'Automation.Desktop' {
         }
 
         Test-ArchiveExtension -Path 'C:\docs\missing.*' | Should -BeFalse
+      }
+    }
+  }
+  Describe 'Test-IsWritableByNonAdmin' {
+    BeforeAll {
+      Mock -CommandName Test-Path -MockWith { $true }
+      Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Program Files\*' } -MockWith {
+        [PSCustomObject]@{
+          FullName      = 'C:\Program Files\Safe'
+          PSIsContainer = $true
+        }
+      }
+      Mock -CommandName Get-Item -ParameterFilter {
+        $LiteralPath -in @(
+          'C:\Program Files\Safe'
+          'C:\Program Files\Writable'
+          'C:\Program Files\Authenticated'
+          'C:\Program Files\Denied'
+          'C:\Program Files\Inherited'
+          'C:\Program Files\NoRules'
+          'C:\Program Files\Unreadable'
+          'C:\Program Files\tool.exe'
+          'C:\Program Files\UntrustedOwner'
+          'C:\Program Files\UnresolvedOwner'
+          'C:\Program Files\TrustedOwner'
+          'C:\Program Files\SddlOwner'
+          'C:\Program Files\ExplicitUser'
+          'C:\Program Files\CustomGroup'
+          'C:\Program Files\ChangePermissions'
+          'C:\Program Files\TakeOwnership'
+          'C:\Program Files\CreatorOwner'
+          'C:\Program Files\BrokenAcl'
+        )
+      } -MockWith {
+        [PSCustomObject]@{
+          FullName      = $LiteralPath
+          PSIsContainer = $LiteralPath -notlike '*.exe'
+        }
+      }
+      Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Missing' } -MockWith {
+        throw [ItemNotFoundException]::new('Not found')
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Safe' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ReadAndExecute, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Writable' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-1-0'), [FileSystemRights]::Modify, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Authenticated' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-11').Translate([NTAccount]), [FileSystemRights]::Write, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Denied' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::Modify, [AccessControlType]::Deny)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Inherited' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new(
+              [SecurityIdentifier]::new('S-1-5-32-545'),
+              [FileSystemRights]::Modify,
+              [InheritanceFlags]::ContainerInherit,
+              [PropagationFlags]::InheritOnly,
+              [AccessControlType]::Allow
+            )
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\NoRules' } -MockWith {
+        [PSCustomObject]@{
+          Access = @()
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\Unreadable' } -MockWith {
+        throw [System.UnauthorizedAccessException]::new('Denied')
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\UntrustedOwner' } -MockWith {
+        # A standard user created the directory and owns it, so they can rewrite its ACL.
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-21-1004336348-1177238915-682003330-1001'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ReadAndExecute, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\UnresolvedOwner' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'Unknown\Nobody'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\TrustedOwner' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-18'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ReadAndExecute, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\SddlOwner' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'O:S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ReadAndExecute, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\ExplicitUser' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-21-1004336348-1177238915-682003330-1001'), [FileSystemRights]::Write, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\CustomGroup' } -MockWith {
+        # A custom local group is not a trusted principal even when it holds full control.
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-21-1004336348-1177238915-682003330-1004'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\BrokenAcl' } -MockWith {
+        $brokenAcl = [PSCustomObject]@{ Owner = 'S-1-5-32-544' }
+        $brokenAcl | Add-Member -MemberType ScriptProperty -Name Access -Value { throw [System.InvalidOperationException]::new('Broken') }
+        return $brokenAcl
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\ChangePermissions' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::ChangePermissions, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\TakeOwnership' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-545'), [FileSystemRights]::TakeOwnership, [AccessControlType]::Allow)
+          )
+        }
+      }
+      Mock -CommandName Get-Acl -ParameterFilter { $LiteralPath -eq 'C:\Program Files\CreatorOwner' } -MockWith {
+        [PSCustomObject]@{
+          Owner  = 'S-1-5-32-544'
+          Access = @(
+            [FileSystemAccessRule]::new([SecurityIdentifier]::new('S-1-5-32-544'), [FileSystemRights]::FullControl, [AccessControlType]::Allow)
+            [FileSystemAccessRule]::new(
+              [SecurityIdentifier]::new('S-1-3-0'),
+              [FileSystemRights]::FullControl,
+              [InheritanceFlags]::ContainerInherit,
+              [PropagationFlags]::InheritOnly,
+              [AccessControlType]::Allow
+            )
+          )
+        }
+      }
+    }
+    Context 'ParameterSetName' {
+      It 'returns false for a safe directory by Path with wildcards' {
+        Test-IsWritableByNonAdmin -Path 'C:\Program Files\*' | Should -BeFalse
+      }
+      It 'returns false by Path with ValueFromPipeline' {
+        'C:\Program Files\*' | Test-IsWritableByNonAdmin | Should -BeFalse
+      }
+      It 'returns false by Path with ValueFromPipelineByPropertyName' {
+        [PSCustomObject]@{ Path = 'C:\Program Files\*' } | Test-IsWritableByNonAdmin | Should -BeFalse
+      }
+      It 'returns true by LiteralPath' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+      }
+      It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
+        [PSCustomObject]@{ LiteralPath = 'C:\Program Files\Writable' } | Test-IsWritableByNonAdmin | Should -BeTrue
+      }
+    }
+    Context 'Access rules' {
+      It 'returns false when only administrators have write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Safe' | Should -BeFalse
+      }
+      It 'returns true when Everyone has write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+      }
+      It 'returns true when Authenticated Users has write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Authenticated' | Should -BeTrue
+      }
+      It 'returns false when write access is denied' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Denied' | Should -BeFalse
+      }
+      It 'returns false when rules only apply to child objects' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Inherited' | Should -BeFalse
+      }
+      It 'returns true when a specific user account has write access' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ExplicitUser' | Should -BeTrue
+      }
+      It 'returns true when a custom group has full control' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CustomGroup' | Should -BeTrue
+      }
+      It 'returns true when the access rules cannot be read' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\BrokenAcl' | Should -BeTrue
+      }
+      It 'returns true when a non-administrator can change permissions' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ChangePermissions' | Should -BeTrue
+      }
+      It 'returns true when a non-administrator can take ownership' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TakeOwnership' | Should -BeTrue
+      }
+      It 'returns false when only trusted principals and a CREATOR OWNER child rule are present' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CreatorOwner' | Should -BeFalse
+      }
+      It 'returns false when trusted principals own and control the directory' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TrustedOwner' | Should -BeFalse
+      }
+    }
+    Context 'Directory owner' {
+      It 'returns true when a non-administrator owns the directory' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UntrustedOwner' | Should -BeTrue
+      }
+      It 'returns true when the owner cannot be resolved' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UnresolvedOwner' | Should -BeTrue
+      }
+      It 'returns false when a trusted owner is reported in SDDL form' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\SddlOwner' | Should -BeFalse
+      }
+    }
+    Context 'Edge cases' {
+      It 'returns true when the ACL has no access rules' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\NoRules' | Should -BeTrue
+      }
+      It 'returns true when the ACL cannot be read' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Unreadable' | Should -BeTrue
+      }
+      It 'returns true when the path cannot be resolved' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Missing' | Should -BeTrue
+      }
+      It 'returns true for a file' {
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\tool.exe' | Should -BeTrue
       }
     }
   }

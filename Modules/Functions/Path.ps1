@@ -2,6 +2,8 @@
 using namespace System.Globalization
 using namespace System.IO
 using namespace System.Management.Automation
+using namespace System.Security.AccessControl
+using namespace System.Security.Principal
 using namespace System.Text
 
 Set-StrictMode -Version Latest
@@ -553,6 +555,164 @@ function Test-ArchiveExtension {
         return ([WildcardPattern]::Escape($_.FullName) | Split-Path -Extension) -imatch '^\.(7z|ace|arj|bz2|cab|gz|gzip|jar|r00|r01|r02|r03|r04|r05|r06|r07|r08|r09|r10|r11|r12|r13|r14|r15|r16|r17|r18|r19|r20|r21|r22|r23|r24|r25|r26|r27|r28|r29|rar|tar|tgz|z|zip)$'
       }
     ).Count -gt 0
+  }
+}
+function Test-IsWritableByNonAdmin {
+  <#
+  .SYNOPSIS
+    Tests whether a directory can be written by non-administrator principals.
+
+  .DESCRIPTION
+    Inspects the owner and discretionary access control list of each specified path and returns `$true` when a principal other than SYSTEM, BUILTIN\Administrators, or TrustedInstaller can control the item.
+    A path is treated as writable when it is owned by an untrusted principal, because the owner can always rewrite the access control list, or when an allow rule grants write, change-permission, or take-ownership rights to any principal that is not one of those trusted identities, including a specific user account or a custom local or domain group.
+    An identity that cannot be resolved to a security identifier is treated as untrusted.
+    Use this test before adding an item to a machine-wide search path so that a user-writable folder cannot be used to hijack executable or library loading.
+    Allow rules that apply only to child objects are ignored, so a CREATOR OWNER rule that only applies to new children does not make the item writable.
+    A path that cannot be resolved, that is not a directory, or whose access control list cannot be read is treated as writable.
+
+  .PARAMETER Path
+    Specifies wildcard-compatible directory paths to test.
+
+  .PARAMETER LiteralPath
+    Specifies literal directory paths to test.
+
+  .EXAMPLE
+    ```powershell
+    Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\7-Zip'
+    ```
+
+    Returns `$false` when only administrators can write to the directory.
+
+  .EXAMPLE
+    ```powershell
+    Test-IsWritableByNonAdmin -LiteralPath 'C:\Users\User\AppData\Local\Tools'
+    ```
+
+    Returns `$true` because BUILTIN\Users can write to the directory.
+  .LINK
+    https://learn.microsoft.com/en-us/windows/win32/secauthz/well-known-sids
+  #>
+  [CmdletBinding(DefaultParameterSetName = 'PathSet')]
+  [OutputType([bool])]
+  param (
+    [Parameter(Mandatory, ParameterSetName = 'PathSet', Position = 0, ValueFromPipeline, ValueFromPipelineByPropertyName)]
+    [SupportsWildcards()]
+    [string[]]
+    $Path,
+    [Alias('PSPath', 'LP')]
+    [Parameter(Mandatory, ParameterSetName = 'LiteralPathSet', ValueFromPipelineByPropertyName)]
+    [ValidateScript({ Test-Path -LiteralPath $_ -IsValid })]
+    [string[]]
+    $LiteralPath
+  )
+  begin {
+    # Rights that let a principal modify the directory contents or take control of the directory itself.
+    $controllingRights = [FileSystemRights]::Write -bor
+    [FileSystemRights]::DeleteSubdirectoriesAndFiles -bor
+    [FileSystemRights]::ChangePermissions -bor
+    [FileSystemRights]::TakeOwnership
+    # Only principals that always hold administrator-equivalent rights are trusted.
+    # Every other identity, including a specific user or a custom group, is treated as able to control the directory.
+    $trustedPrincipals = @(
+      'S-1-5-18' # NT AUTHORITY\SYSTEM
+      'S-1-5-32-544' # BUILTIN\Administrators
+      'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464' # NT SERVICE\TrustedInstaller
+    )
+    $resolvePrincipal = {
+      param ($IdentityReference)
+      if ($null -eq $IdentityReference) {
+        return $null
+      }
+      $name = [string] $IdentityReference
+      # Get-Acl reports an SDDL-form owner, such as "O:S-1-5-32-544", when the account cannot be resolved by name.
+      $name = $name -replace '^[OG]:', ''
+      if ($name -match '^S-1-') {
+        return $name
+      }
+      try {
+        return ([NTAccount]::new($name)).Translate([SecurityIdentifier]).Value
+      } catch {
+        return $null
+      }
+    }
+  }
+  process {
+    $targets = switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+      'PathSet' {
+        $Path
+      }
+      'LiteralPathSet' {
+        $LiteralPath
+      }
+    }
+    $targets |
+    ForEach-Object {
+      $targetPath = $_
+      try {
+        $items = @(
+          switch -Exact -CaseSensitive ($PSCmdlet.ParameterSetName) {
+            'PathSet' {
+              Get-Item -Path $targetPath -Force -ErrorAction Stop
+            }
+            'LiteralPathSet' {
+              Get-Item -LiteralPath $targetPath -Force -ErrorAction Stop
+            }
+          }
+        )
+      } catch {
+        return $true
+      }
+      $items |
+      ForEach-Object {
+        if (-not $_.PSIsContainer) {
+          return $true
+        }
+        try {
+          $acl = Get-Acl -LiteralPath $_.FullName -ErrorAction Stop
+        } catch {
+          return $true
+        }
+        try {
+          $access = @($acl.Access)
+          $hasOwner = [bool] $acl.PSObject.Properties['Owner']
+          $owner = if ($hasOwner) { $acl.Owner } else { $null }
+        } catch {
+          return $true
+        }
+        if ($access.Count -eq 0) {
+          # A null DACL grants full control to everyone but exposes no access rules.
+          return $true
+        }
+        if ($hasOwner) {
+          $ownerSid = & $resolvePrincipal $owner
+          if ($null -eq $ownerSid -or $ownerSid -notin $trustedPrincipals) {
+            # The owner can always rewrite the discretionary access control list.
+            return $true
+          }
+        }
+        foreach ($rule in $access) {
+          if ($rule -isnot [FileSystemAccessRule]) {
+            # A rule that cannot be read cannot be established as trusted.
+            return $true
+          }
+          if ($rule.AccessControlType -ne [AccessControlType]::Allow) {
+            continue
+          }
+          if (($rule.FileSystemRights -band $controllingRights) -eq 0) {
+            continue
+          }
+          if (($rule.PropagationFlags -band [PropagationFlags]::InheritOnly) -ne 0) {
+            # The rule applies only to new child objects, such as a CREATOR OWNER rule.
+            continue
+          }
+          $sid = & $resolvePrincipal $rule.IdentityReference
+          if ($null -eq $sid -or $sid -notin $trustedPrincipals) {
+            return $true
+          }
+        }
+        return $false
+      }
+    }
   }
 }
 function Test-PdfExtension {
