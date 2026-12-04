@@ -1,5 +1,5 @@
 lockfile_version: '4'
-apm_version: 0.39.1
+apm_version: 0.39.4
 manifest_targets:
   - copilot
 dependencies:
@@ -7,7 +7,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: powershell-7
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/powershell-7
     is_virtual: true
@@ -37,7 +37,7 @@ dependencies:
       .agents/skills/powershell-7/references/comment-based-help.md: sha256:32750b5e72423b4473e1b92df9969da594cc18a53a865d26025f2b419e3fe56b
       .agents/skills/powershell-7/references/csharp.md: sha256:98e745b6501c8855e58a8389de57e1f9d5b39c284947ad454d1a941531e3767b
       .agents/skills/powershell-7/references/powershell-cmdlet.md: sha256:a9a24252ce488acbf3a43beff9728e948a2794dcf6eacab9cbbfb6760212e449
-      .agents/skills/powershell-7/references/powershell-pester.md: sha256:8ccfbecc2c94b21b19ccd96bf6403d6eb60e194b19a70bd7726b95ef2ee315de
+      .agents/skills/powershell-7/references/powershell-pester.md: sha256:3647dd86257ddcb7bd5943ea8e171fca00fda209bebcc586c67de9b1d2750f81
       .agents/skills/powershell-7/scripts/analyze.cmd: sha256:2d1b83bdaf8f2e3f20c4acd2e01c320c62112b92fe1a9bfc5fdf0152292d7c5d
       .agents/skills/powershell-7/scripts/analyze.ps1: sha256:8c05d776ea492c4785d0de512e0b925b74c49fad9655a5f01a89e6863969a45c
       .agents/skills/powershell-7/scripts/analyze.ps1.md: sha256:b7f6c4b962967de892bf485ea9b791f51adc8d340ab5641e34a7bc66ce714b8d
@@ -47,7 +47,7 @@ dependencies:
       .agents/skills/powershell-7/scripts/pester.cmd: sha256:2d1b83bdaf8f2e3f20c4acd2e01c320c62112b92fe1a9bfc5fdf0152292d7c5d
       .agents/skills/powershell-7/scripts/pester.ps1: sha256:a40a793852d0d7b42e8552c855ec35e8d698367c326e316317e5985a748bb287
       .agents/skills/powershell-7/scripts/pester.ps1.md: sha256:841a27ed362767c5e2f0326351d1d097a50a5aa42a83032a3408f27b65167b68
-    content_hash: sha256:e8b14e1b6bce653cff5411d973b66c6f07a16adbd4251de76c1db11c2f8d5a49
+    content_hash: sha256:7d9018eeb31e6ad4f65de8279279ecfc7b36fae8b538ab4e20f6fc2af8cbbc57
     carried_licenses:
       - path: LICENSE
         source: LICENSE
@@ -56,7 +56,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: windows-command
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/windows-command
     is_virtual: true
@@ -89,7 +89,7 @@ dependencies:
     materialization_repo_url: takumi-kasahara/Dotfiles
     name: windows-script-host
     host: github.com
-    resolved_commit: eddf9e9bb571e11bc52bc5104002280f36427614
+    resolved_commit: 83d137a06a0c2fffd71f53b9a007b3ee8d7d0865
     version: unknown
     virtual_path: .apm/skills/windows-script-host
     is_virtual: true
@@ -208,7 +208,7 @@ deployments:
     owners:
       - takumi-kasahara/dotfiles/.apm/skills/powershell-7
     active_owner: takumi-kasahara/dotfiles/.apm/skills/powershell-7
-    content_hash: sha256:8ccfbecc2c94b21b19ccd96bf6403d6eb60e194b19a70bd7726b95ef2ee315de
+    content_hash: sha256:3647dd86257ddcb7bd5943ea8e171fca00fda209bebcc586c67de9b1d2750f81
   - kind: project-relative
     target: copilot
     value: .agents/skills/powershell-7/scripts/analyze.cmd
