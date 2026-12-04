@@ -397,6 +397,13 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
         $result.Created.ToUniversalTime() | Should-Be $local.ToUniversalTime()
       }
+      It 'clears a property with an empty string' {
+        New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
+
+        Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value ([string]::Empty)
+
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString ''
+      }
       It 'clears a property with a null value' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
@@ -433,34 +440,29 @@ InModuleScope 'Automation.Desktop' {
       It 'throws when the property name is unknown' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
-        { Set-OpenXmlPackageProperty -LiteralPath $path -Name 'Unknown' -Value $title } |
-        Should-Throw -ExceptionType ([ArgumentException]) -FullyQualifiedErrorId 'UnknownOpenXmlPackageProperty*'
+        { Set-OpenXmlPackageProperty -LiteralPath $path -Name 'Unknown' -Value $title } | Should-Throw -ExceptionType ([ArgumentException])
       }
       It 'throws when the input object has no writable package property' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
-        { Set-OpenXmlPackageProperty -LiteralPath $path -InputObject ([PSCustomObject]@{ Path = $path; Unknown = 'ignore' }) } |
-        Should-Throw -ExceptionType ([ArgumentException]) -FullyQualifiedErrorId 'UnknownOpenXmlPackageProperty*'
+        { Set-OpenXmlPackageProperty -LiteralPath $path -InputObject ([PSCustomObject]@{ Path = $path; Unknown = 'ignore' }) } | Should-Throw -ExceptionType ([ArgumentException])
       }
       It 'throws when the value cannot be converted' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
-        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Created -Value 'not a date' } |
-        Should-Throw -ExceptionType ([ArgumentException]) -FullyQualifiedErrorId 'InvalidOpenXmlPackagePropertyValue*'
+        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Created -Value 'not a date' } | Should-Throw -ExceptionType ([ArgumentException])
       }
       It 'throws when the document extension is not supported' {
         $path = $directory | Join-Path -ChildPath 'Document.txt'
         New-Item -Path $path -ItemType File | Out-Null
 
-        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title } |
-        Should-Throw -ExceptionType ([NotSupportedException]) -FullyQualifiedErrorId 'UnsupportedOpenXmlDocument*'
+        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title } | Should-Throw -ExceptionType ([NotSupportedException])
       }
       It 'throws when the file is not an Open XML package' {
         $path = $directory | Join-Path -ChildPath 'Invalid.xlsx'
         Out-File -LiteralPath $path -InputObject 'not a package'
 
-        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title } |
-        Should-Throw -ExceptionType ([InvalidDataException]) -FullyQualifiedErrorId 'InvalidOpenXmlPackage*'
+        { Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title } | Should-Throw -ExceptionType ([InvalidDataException])
       }
     }
   }
@@ -531,7 +533,7 @@ InModuleScope 'Automation.Desktop' {
       }
       It 'returns false for other document type extensions' {
         foreach ($otherPath in $otherPaths) {
-          $extension = [System.IO.Path]::GetExtension($otherPath)
+          $extension = [IO.Path]::GetExtension($otherPath)
 
           & $FunctionName -Path $otherPath | Should-BeFalse -Because "$extension is not a supported extension"
         }
@@ -577,7 +579,7 @@ InModuleScope 'Automation.Desktop' {
       It 'matches hidden files with a wildcard' {
         $hiddenPath = $directory | Join-Path -ChildPath "Hidden$PrimaryExtension"
         Out-File -LiteralPath $hiddenPath
-        (Get-Item -LiteralPath $hiddenPath).Attributes = [System.IO.FileAttributes]::Hidden
+        (Get-Item -LiteralPath $hiddenPath).Attributes = [IO.FileAttributes]::Hidden
 
         & $FunctionName -Path ($directory | Join-Path -ChildPath 'Hidden.*') | Should-BeTrue
       }

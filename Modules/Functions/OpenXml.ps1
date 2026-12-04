@@ -1,7 +1,9 @@
 ﻿using namespace DocumentFormat.OpenXml.Packaging
+using namespace System.Collections
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO
 using namespace System.Management.Automation
+using namespace System.Reflection
 
 Set-StrictMode -Version Latest
 
@@ -97,6 +99,7 @@ function ConvertTo-OpenXmlPackagePropertyValue {
     [string]
     $Name,
     [Parameter(Mandatory)]
+    [AllowEmptyString()]
     [AllowNull()]
     [object]
     $Value,
@@ -184,7 +187,8 @@ function Get-OpenXmlPackageProperty {
     $LiteralPath
   )
   begin {
-    if ($null -eq ('DocumentFormat.OpenXml.Packaging.SpreadsheetDocument' -as [type])) {
+    $interfaceType = 'DocumentFormat.OpenXml.Packaging.IPackageProperties' -as [type]
+    if ($null -eq $interfaceType) {
       $target = $PSCmdlet.ParameterSetName -eq 'LiteralPathSet' ? $LiteralPath : $Path
       $PSCmdlet.ThrowTerminatingError([ErrorRecord]::new(
           [InvalidOperationException]::new('The Open XML assemblies are not loaded. Import the Automation.Desktop module before calling this function.')
@@ -371,7 +375,8 @@ function Set-OpenXmlPackageProperty {
     $PassThru
   )
   begin {
-    if ($null -eq ('DocumentFormat.OpenXml.Packaging.SpreadsheetDocument' -as [type])) {
+    $interfaceType = 'DocumentFormat.OpenXml.Packaging.IPackageProperties' -as [type]
+    if ($null -eq $interfaceType) {
       $target = $PSCmdlet.ParameterSetName -in 'ValueLiteralPathSet', 'PSObjectLiteralPathSet' ? $LiteralPath : $Path
       $PSCmdlet.ThrowTerminatingError([ErrorRecord]::new(
           [InvalidOperationException]::new('The Open XML assemblies are not loaded. Import the Automation.Desktop module before calling this function.')
@@ -380,8 +385,7 @@ function Set-OpenXmlPackageProperty {
           , $target
         ))
     }
-    $interfaceType = 'DocumentFormat.OpenXml.Packaging.IPackageProperties' -as [type]
-    $bindingFlags = [Reflection.BindingFlags]::IgnoreCase -bor [Reflection.BindingFlags]::Public -bor [Reflection.BindingFlags]::Instance
+    $bindingFlags = [BindingFlags]::IgnoreCase -bor [BindingFlags]::Public -bor [BindingFlags]::Instance
     $propertyTypes = [ordered]@{}
     foreach ($property in $interfaceType.GetProperties()) {
       if ($property.CanWrite) {
@@ -403,7 +407,7 @@ function Set-OpenXmlPackageProperty {
       }
       $values[$property.Name] = $Value
     } else {
-      $entries = if ($InputObject -is [System.Collections.IDictionary]) {
+      $entries = if ($InputObject -is [IDictionary]) {
         $InputObject.Keys | ForEach-Object { [PSCustomObject]@{ Name = $_; Value = $InputObject[$_] } }
       } else {
         $InputObject.PSObject.Properties | ForEach-Object { [PSCustomObject]@{ Name = $_.Name; Value = $_.Value } }

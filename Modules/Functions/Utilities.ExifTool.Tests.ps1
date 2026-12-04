@@ -14,10 +14,10 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Photos\*.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Photos\IMG_0001.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
       Mock -CommandName Resolve-Path -MockWith {
         [PSCustomObject]@{ Path = 'C:\Photos\IMG_0001.jpg' }
@@ -169,7 +169,7 @@ InModuleScope 'Automation.Desktop' {
           }
         }
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -match '\.(xlsx|pptx|docx)$' } -MockWith {
-          [PSCustomObject]@{ FullName = $LiteralPath }
+          [IO.FileInfo]::new($LiteralPath)
         }
         Mock -CommandName Resolve-Path -ParameterFilter { $LiteralPath -match '\.(xlsx|pptx|docx)$' } -MockWith {
           [PSCustomObject]@{ Path = $LiteralPath }
@@ -207,15 +207,15 @@ InModuleScope 'Automation.Desktop' {
     BeforeAll {
       Mock -CommandName ExifTool.exe
       Mock -CommandName Sync-ItemDate
-      Mock -CommandName Get-Content -MockWith { ::Empty }
+      Mock -CommandName Get-Content
       Mock -CommandName Out-File
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Photos\*.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Photos\IMG_0001.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
     }
     Context 'ParameterSetName' {
@@ -276,10 +276,10 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Photos\*.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Photos\IMG_0001.jpg' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Photos\IMG_0001.jpg' }
+        [IO.FileInfo]::new('C:\Photos\IMG_0001.jpg')
       }
     }
     Context 'ParameterSetName' {
