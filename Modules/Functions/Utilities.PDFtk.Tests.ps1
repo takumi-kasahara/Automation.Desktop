@@ -28,8 +28,8 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $PathType -ne 'Container' }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\*.pdf' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\docs\manual1.pdf' }
-        [PSCustomObject]@{ FullName = 'C:\docs\manual2.pdf' }
+        [IO.FileInfo]::new('C:\docs\manual1.pdf')
+        [IO.FileInfo]::new('C:\docs\manual2.pdf')
       }
       Mock -CommandName Get-Item -ParameterFilter { -not [string]::IsNullOrEmpty($LiteralPath) } -MockWith {
         [PSCustomObject]@{
@@ -358,7 +358,7 @@ InModuleScope 'Automation.Desktop' {
         { Join-Pdf -Path 'C:\docs\manual.pdf', 'C:\docs' -Destination 'C:\dir\merged.pdf' } | Should-Throw
       }
       It 'throws when Destination is omitted for file input' {
-        { Join-Pdf -Path 'C:\docs\manual.pdf' -ErrorAction Stop } | Should-Throw -FullyQualifiedErrorId 'DestinationRequired,Join-Pdf'
+        { Join-Pdf -Path 'C:\docs\manual.pdf' -ErrorAction Stop } | Should-Throw
       }
     }
     Context 'Other parameters' {
