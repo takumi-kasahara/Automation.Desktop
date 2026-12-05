@@ -20,7 +20,7 @@ Optimizes the Saved Pictures folder by removing duplicates, normalizing paths, a
 ### __AllParameterSets
 
 ```
-Main.ps1
+Main.ps1 [-Display]
 ```
 
 ## ALIASES
@@ -36,6 +36,27 @@ It also identifies and logs similar file names for review.
 ## EXAMPLES
 
 ## PARAMETERS
+
+### -Display
+
+Opens the generated similar name log after the script completes.
+
+```yaml
+Type: System.Management.Automation.SwitchParameter
+DefaultValue: False
+SupportsWildcards: false
+Aliases: []
+ParameterSets:
+  - Name: (All)
+    Position: Named
+    IsRequired: false
+    ValueFromPipeline: false
+    ValueFromPipelineByPropertyName: false
+    ValueFromRemainingArguments: false
+DontShow: false
+AcceptedValues: []
+HelpMessage: ''
+```
 
 ### CommonParameters
 
