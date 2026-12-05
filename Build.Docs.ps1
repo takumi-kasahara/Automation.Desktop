@@ -19,7 +19,6 @@ Set-Location -LiteralPath $PSScriptRoot
 
 $docs = '.\Docs'
 Import-Module -Name .\Modules\Automation.Desktop.psd1 -Force
-New-MarkdownCommandHelp -ModuleInfo (Get-Module -Name 'Automation.Desktop') -OutputFolder $docs -Force
 
 Get-ChildItem -Filter '*.ps1' |
 ForEach-Object { Get-Command -Name $_ } |

@@ -1,4 +1,17 @@
-﻿using namespace System.IO
+﻿<#
+.SYNOPSIS
+  Builds the scripts and installs the shortcuts.
+
+.DESCRIPTION
+  This script runs Build.Scripts.ps1, replaces the shortcuts in the Start menu, and creates shortcuts in the Send to menu.
+  Run.cmd is linked through Windows Terminal and Run.wsf through wscript.exe, and a Shortcuts.psd1 next to Run defines additional shortcuts.
+
+.NOTES
+  Requires PowerShell 7 or later (the Core edition).
+  Requires Windows Terminal.
+#>
+using namespace System.IO
+
 [CmdletBinding()]
 param ()
 if ($PSEdition -ne 'Core') {
