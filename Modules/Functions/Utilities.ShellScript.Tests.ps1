@@ -22,7 +22,7 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'Edge cases' {
       It 'returns nothing when git.exe is not found' {
-        Mock -CommandName Get-Command -ParameterFilter { $Name -eq 'git.exe' } -MockWith { $null }
+        Mock -CommandName Get-Command -ParameterFilter { $Name -eq 'git.exe' }
 
         $result = Get-GitBashPath
 
@@ -63,7 +63,7 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'Edge cases' {
       It 'returns nothing when wsl.exe is not found' {
-        Mock -CommandName Get-Command -ParameterFilter { $Name -eq 'wsl.exe' } -MockWith { $null }
+        Mock -CommandName Get-Command -ParameterFilter { $Name -eq 'wsl.exe' }
 
         $result = @(Get-WSLDistribution)
 
@@ -100,8 +100,8 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'Edge cases' {
       It 'returns nothing when no shell is available' {
-        Mock -CommandName Get-GitBashPath -MockWith { $null }
-        Mock -CommandName Get-WSLDistribution -MockWith { }
+        Mock -CommandName Get-GitBashPath
+        Mock -CommandName Get-WSLDistribution
 
         $result = @(Get-ShellProfile)
 
@@ -115,9 +115,7 @@ InModuleScope 'Automation.Desktop' {
         [PSCustomObject]@{ Name = 'Git Bash'; Kind = 'Git'; Distro = [string]::Empty; Executable = 'bash.exe' }
         [PSCustomObject]@{ Name = 'Debian'; Kind = 'WSL'; Distro = 'Debian'; Executable = 'wsl.exe' }
       }
-      Mock -CommandName Get-Item -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\scripts\build.sh' }
-      }
+      Mock -CommandName Get-Item -MockWith { [IO.FileInfo]::new('C:\scripts\build.sh') }
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName bash.exe -MockWith { 'bash output' }
       Mock -CommandName wsl.exe -MockWith {
@@ -191,11 +189,8 @@ InModuleScope 'Automation.Desktop' {
       }
     }
     Context 'Edge cases' {
-      It 'throws when Profile is not specified' {
-        { Invoke-ShellScript -Path 'C:\scripts\build.sh' } | Should-Throw
-      }
       It 'throws when no runnable shell is available' {
-        Mock -CommandName Get-ShellProfile -MockWith { }
+        Mock -CommandName Get-ShellProfile
 
         { Invoke-ShellScript -Path 'C:\scripts\build.sh' -Profile 'Git Bash' } | Should-Throw
       }

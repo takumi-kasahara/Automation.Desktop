@@ -72,6 +72,13 @@ function Get-ExifDate {
     )
     $items |
     ForEach-Object {
+      if ((Test-PresentationExtension -LiteralPath $_) -or (Test-SpreadsheetExtension -LiteralPath $_) -or (Test-WordprocessingExtension -LiteralPath $_)) {
+        $prop = Get-OpenXmlPackageProperty -LiteralPath $_
+        $result = Resolve-Path -LiteralPath $_
+        $result | Add-Member -MemberType NoteProperty -Name 'CreationTime' -Value $prop.Created
+        $result | Add-Member -MemberType NoteProperty -Name 'LastWriteTime' -Value $prop.Modified
+        return $result
+      }
       $parent = [WildcardPattern]::Escape($_.FullName) | Split-Path -Parent
       $arguments = @(
         '-allDates',
