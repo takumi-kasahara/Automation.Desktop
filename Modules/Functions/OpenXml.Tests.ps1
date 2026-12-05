@@ -62,15 +62,10 @@ InModuleScope 'Automation.Desktop' {
   }
   Describe 'Get-OpenXmlPackageProperty' {
     BeforeEach {
-      $directory = $env:TEMP | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
+      $directory = $TestDrive | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
       New-Item -Path $directory -ItemType Directory | Out-Null
       $path = $directory | Join-Path -ChildPath 'Book.xlsx'
       $title = [guid]::NewGuid().ToString('N')
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $directory) {
-        Remove-Item -LiteralPath $directory -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'reads properties by Path' {
@@ -240,15 +235,10 @@ InModuleScope 'Automation.Desktop' {
   }
   Describe 'Set-OpenXmlPackageProperty' {
     BeforeEach {
-      $directory = $env:TEMP | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
+      $directory = $TestDrive | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
       New-Item -Path $directory -ItemType Directory | Out-Null
       $path = $directory | Join-Path -ChildPath 'Book.xlsx'
       $title = [guid]::NewGuid().ToString('N')
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $directory) {
-        Remove-Item -LiteralPath $directory -Recurse -Force
-      }
     }
     Context 'ParameterSetName' {
       It 'writes a property by Path' {
@@ -487,7 +477,7 @@ InModuleScope 'Automation.Desktop' {
     }
   ) {
     BeforeEach {
-      $directory = $env:TEMP | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
+      $directory = $TestDrive | Join-Path -ChildPath "OpenXml.$([guid]::NewGuid().ToString('N'))"
       New-Item -Path $directory -ItemType Directory | Out-Null
       $path = $directory | Join-Path -ChildPath "File$PrimaryExtension"
       Out-File -LiteralPath $path
@@ -495,11 +485,6 @@ InModuleScope 'Automation.Desktop' {
         $otherPath = $directory | Join-Path -ChildPath "Other$extension"
         Out-File -LiteralPath $otherPath
         $otherPath
-      }
-    }
-    AfterEach {
-      if (Test-Path -LiteralPath $directory) {
-        Remove-Item -LiteralPath $directory -Recurse -Force
       }
     }
     Context 'ParameterSetName' {
