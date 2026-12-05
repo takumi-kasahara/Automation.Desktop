@@ -55,9 +55,9 @@ Run Pester with [pester.cmd](./.agents/skills/powershell-7/scripts/pester.cmd) o
 
 1. Edit Windows Script Host JScript under [Scripts](./Scripts/). These `.js` files run in WSH, not in a browser or Node.js.
 2. Run [Build.Scripts.ps1](./Build.Scripts.ps1).
-3. If a `Config.psd1` is present next to `Run.wsf`, define one or more shortcuts in its `Shortcuts` key. `Install.Scripts.ps1` reads this file to create multiple shortcuts for the same script.
+3. If a `Shortcuts.psd1` is present next to `Run.wsf`, define one or more shortcuts in its `c` key. `Install.Scripts.ps1` reads this file to create multiple shortcuts for the same script.
 
-   Example `Config.psd1`:
+   Example `Shortcuts.psd1`:
 
    ```powershell
    @{
