@@ -13,7 +13,7 @@ title: Build.Scripts.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Generates the launcher scripts for the entry points.
 
 ## SYNTAX
 
@@ -30,13 +30,11 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script copies the Run.cmd launcher into every script folder that contains a Main.cmd, Main.RunAs.cmd, Main.ps1, or Main.RunAs.ps1 entry point, and the Run.wsf launcher into every folder that contains a Main.js entry point.
+It also creates a .cmd launcher in Tools/src for each Python tool.
+Generated launchers are overwritten and marked read-only on every run.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +51,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Run this script before installing the scripts, or run Install.Scripts.ps1 which invokes it.
 
 ## RELATED LINKS
 
