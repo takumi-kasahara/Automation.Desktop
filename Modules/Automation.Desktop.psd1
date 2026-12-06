@@ -26,6 +26,9 @@
     'Test-PresentationExtension'
     'Test-WordprocessingExtension'
     #endregion
+    #region OpenXml.Presentation.ps1
+    'Get-PresentationSpeakerNote'
+    #endregion
     #region Path.psm1
     'Compress-EnvironmentVariable'
     'ConvertTo-LocalPath'
