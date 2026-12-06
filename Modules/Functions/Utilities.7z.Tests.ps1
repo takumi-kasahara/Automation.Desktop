@@ -15,10 +15,10 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Remove-Item
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Archive\*.7z' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Archive\sample.7z' }
+        [IO.FileInfo]::new('C:\Archive\sample.7z')
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\Archive\sample.7z' } -MockWith {
-        [PSCustomObject]@{ FullName = 'C:\Archive\sample.7z' }
+        [IO.FileInfo]::new('C:\Archive\sample.7z')
       }
       Mock -CommandName 7z.exe -MockWith {
         @(
@@ -95,12 +95,7 @@ InModuleScope 'Automation.Desktop' {
     BeforeAll {
       Mock -CommandName Set-ItemDate
       Mock -CommandName Test-Path -MockWith { $true }
-      Mock -CommandName Get-Item -MockWith {
-        [PSCustomObject]@{
-          FullName      = 'C:\Archive\sample.7z'
-          PSIsContainer = $false
-        }
-      }
+      Mock -CommandName Get-Item -MockWith { [IO.FileInfo]::new('C:\Archive\sample.7z') }
       Mock -CommandName Get-ArchivedItem -MockWith {
         [PSCustomObject]@{
           Path           = 'file1.txt'

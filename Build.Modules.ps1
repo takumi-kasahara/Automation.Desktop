@@ -11,6 +11,12 @@ if (-not (Test-Path -LiteralPath $bin)) {
   New-Item -Path $bin -ItemType Directory | Out-Null
 }
 
+$csproj = '.\Lib\Automation.Desktop.csproj'
+dotnet.exe publish $csproj --output '.\Modules'
+if ($LASTEXITCODE -ne 0) {
+  exit $LASTEXITCODE
+}
+
 Get-ChildItem -Path '.\Modules\*.psd1' -File |
 ForEach-Object {
   try {
