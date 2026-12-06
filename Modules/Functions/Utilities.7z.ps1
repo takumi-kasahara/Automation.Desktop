@@ -38,7 +38,7 @@ function Get-ArchivedItem {
 
   .EXAMPLE
     ```powershell
-    Get-ArchivedItem -LiteralPath 'C:\Archives\release.7z' -Encoding ([System.Text.Encoding]::UTF8)
+    Get-ArchivedItem -LiteralPath 'C:\Archives\release.7z' -Encoding ([Text.Encoding]::UTF8)
     ```
 
     Lists the contents of the specified archive with UTF-8 encoding.

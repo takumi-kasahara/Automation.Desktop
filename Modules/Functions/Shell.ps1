@@ -785,7 +785,7 @@ function Test-Shortcut {
           }
         }
       )
-    } catch [System.Management.Automation.ItemNotFoundException] {
+    } catch [ItemNotFoundException] {
       return $false
     }
     return @(
