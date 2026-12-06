@@ -32,25 +32,38 @@ function Install-Shortcut {
   )
   $shortcutDefinitions = @(
     @{
-      Name      = $FileInfo.Directory.Name
+      Name      = $null
       Arguments = $null
     }
   )
-  if ($FileInfo.Name -eq 'Run.wsf') {
-    $config = $FileInfo.DirectoryName | Join-Path -ChildPath 'Config.psd1'
-    if (Test-Path -LiteralPath $config) {
-      $shortcutDefinitions = (Import-PowerShellDataFile -LiteralPath $config).Shortcuts
-    }
+  if ($FileInfo.Name -notin 'Run.cmd', 'Run.wsf') {
+    return
+  }
+  $config = $FileInfo.DirectoryName | Join-Path -ChildPath 'Shortcuts.psd1'
+  if (Test-Path -LiteralPath $config) {
+    $shortcutDefinitions = (Import-PowerShellDataFile -LiteralPath $config).Shortcuts
   }
   $script = $FileInfo.FullName
   foreach ($shortcutDefinition in $shortcutDefinitions) {
-    $path = $Destination | Join-Path -ChildPath "$($shortcutDefinition.Name)$($FileInfo.Extension).lnk"
+    $path = $Destination | Join-Path -ChildPath "$($FileInfo.Directory.Name)$($shortcutDefinition.Name)$($FileInfo.Extension).lnk"
     $arguments = switch -Exact -CaseSensitive ($FileInfo.Name) {
       'Run.cmd' {
+        $cmd = @(
+          '/D',
+          '/E:ON',
+          '/V:OFF',
+          '/S',
+          '/C',
+          'call',
+          "`"$script`""
+        )
+        if ($shortcutDefinition.Arguments) {
+          $cmd += $shortcutDefinition.Arguments
+        }
         @{
           Path         = $path
-          TargetPath   = 'wt.exe'
-          Arguments    = "`"$script`""
+          TargetPath   = 'cmd.exe'
+          Arguments    = $cmd -join ' '
           IconLocation = 'cmd.exe,0'
         }
       }
@@ -91,12 +104,8 @@ if (Test-Path -LiteralPath $startMenu) {
 }
 '.\Scripts\Programs' |
 Get-ChildItem -File -Recurse |
-ForEach-Object {
-  Install-Shortcut -FileInfo $_ -Destination $startMenu
-}
+ForEach-Object { Install-Shortcut -FileInfo $_ -Destination $startMenu }
 $sendTo = Get-SpecialFolder -Name SendTo
 '.\Scripts\SendTo' |
 Get-ChildItem -File -Recurse |
-ForEach-Object {
-  Install-Shortcut -FileInfo $_ -Destination $sendTo
-}
+ForEach-Object { Install-Shortcut -FileInfo $_ -Destination $sendTo }
