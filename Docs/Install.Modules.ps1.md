@@ -13,7 +13,7 @@ title: Install.Modules.ps1
 
 ## SYNOPSIS
 
-{{ Fill in the Synopsis }}
+Installs the modules into the current user's module folder.
 
 ## SYNTAX
 
@@ -30,13 +30,10 @@ This cmdlet has the following aliases,
 
 ## DESCRIPTION
 
-{{ Fill in the Description }}
+This script copies every module in Modules into the Modules folder next to the current user's all hosts profile, excluding test files.
+Existing files are overwritten.
 
 ## EXAMPLES
-
-### Example 1
-
-{{ Add example description here }}
 
 ## PARAMETERS
 
@@ -53,7 +50,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## NOTES
 
-{{ Fill in the Notes }}
+Requires PowerShell 7 or later (the Core edition).
 
 ## RELATED LINKS
 

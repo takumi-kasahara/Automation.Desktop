@@ -1,4 +1,15 @@
-﻿[CmdletBinding()]
+﻿<#
+.SYNOPSIS
+  Installs the modules into the current user's module folder.
+
+.DESCRIPTION
+  This script copies every module in Modules into the Modules folder next to the current user's all hosts profile, excluding test files.
+  Existing files are overwritten.
+
+.NOTES
+  Requires PowerShell 7 or later (the Core edition).
+#>
+[CmdletBinding()]
 param ()
 if ($PSEdition -ne 'Core') {
   return

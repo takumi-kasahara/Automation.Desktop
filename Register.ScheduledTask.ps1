@@ -1,4 +1,17 @@
-﻿[CmdletBinding()]
+﻿<#
+.SYNOPSIS
+  Registers the scheduled tasks that run the scripts at logon.
+
+.DESCRIPTION
+  This script enables the Task Scheduler operational log and registers a scheduled task for every Run.cmd script whose folder name starts with a supported verb.
+  Each task runs the matching Run.wsf with wscript.exe at logon and is stored in the Automation.Desktop task folder.
+
+.NOTES
+  Requires PowerShell 7 or later (the Core edition).
+  Enabling the Task Scheduler operational log may require administrator privileges.
+  Existing tasks are replaced.
+#>
+[CmdletBinding()]
 param ()
 if ($PSEdition -ne 'Core') {
   return
