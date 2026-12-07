@@ -79,6 +79,10 @@
     'Get-ShellProfile'
     'Invoke-ShellScript'
     #endregion
+    #region Utilities.Voicevox.ps1
+    'ConvertTo-VoicevoxAudio'
+    'Get-VoicevoxSpeaker'
+    #endregion
   )
   CmdletsToExport   = @()
   VariablesToExport = @()
