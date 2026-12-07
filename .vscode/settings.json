@@ -2,9 +2,6 @@
   "[powershell]": {
     "files.encoding": "utf8bom"
   },
-  "python.testing.pytestArgs": ["Tools\\test"],
-  "python.testing.pytestEnabled": true,
-  "python.testing.unittestEnabled": false,
   "cSpell.userWords": [
     "CLSID",
     "conv",

@@ -4,7 +4,6 @@ import globals from 'globals';
 
 export default defineConfig([
   globalIgnores(['.agents', 'apm_modules']),
-  globalIgnores(['.venv']),
   globalIgnores(['node_modules']),
   {
     files: ['**/*.mjs'],
