@@ -145,4 +145,4 @@ Supports spreadsheet, presentation, and word processing documents.
 
 ## RELATED LINKS
 
-- [](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties)
+- [OpenXmlPackage.PackageProperties Property](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties)

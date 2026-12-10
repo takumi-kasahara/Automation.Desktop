@@ -334,7 +334,7 @@ function Get-VoicevoxSourceLine {
     $notes = Get-PresentationSpeakerNote -LiteralPath $LiteralPath -Force
     return [string[]] @($notes.Items.Text)
   }
-  $extension = ([WildcardPattern]::Escape($LiteralPath) | Split-Path -Extension).ToLowerInvariant()
+  $extension = [WildcardPattern]::Escape($LiteralPath) | Split-Path -Extension
   if ($extension -notin [VoicevoxConstant]::TextExtensions) {
     throw [NotSupportedException]::new("'$LiteralPath' is not a supported source file. Specify a text file or a PowerPoint presentation.")
   }
@@ -662,6 +662,7 @@ function ConvertTo-VoicevoxAudio {
     $Force
   )
   begin {
+    $Destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Destination)
     $speakerId = if ($PSBoundParameters.ContainsKey('Speaker')) {
       $Speaker
     } else {
@@ -768,18 +769,18 @@ function ConvertTo-VoicevoxAudio {
         if ($Split) {
           $paths = Get-VoicevoxSplitPath -Destination $Destination -SourcePath $item.FullName -Count $waveList.Count
           for ($index = 0; $index -lt $waveList.Count; $index++) {
-            $path = $paths[$index]
-            if ((Test-Path -LiteralPath $path) -and -not $Force) {
-              $PSCmdlet.WriteWarning("Skipping '$path' because it already exists. Use -Force to overwrite.")
+            $target = $paths[$index]
+            if ((Test-Path -LiteralPath $target) -and -not $Force) {
+              $PSCmdlet.WriteWarning("Skipping '$target' because it already exists. Use -Force to overwrite.")
               continue
             }
-            [Directory]::CreateDirectory([Path]::GetDirectoryName([Path]::GetFullPath($path))) | Out-Null
-            [File]::WriteAllBytes($path, $waveList[$index])
-            Get-Item -LiteralPath $path
+            New-Item -Path ([WildcardPattern]::Escape($target) | Split-Path -Parent) -ItemType Directory -Force:$Force | Out-Null
+            [File]::WriteAllBytes($target, $waveList[$index])
+            Get-Item -LiteralPath $target
           }
         } else {
           $audio = Join-VoicevoxWave -Wave $waveList
-          [Directory]::CreateDirectory([Path]::GetDirectoryName([Path]::GetFullPath($outputFile))) | Out-Null
+          New-Item -Path ([WildcardPattern]::Escape($outputFile) | Split-Path -Parent) -ItemType Directory -Force:$Force | Out-Null
           [File]::WriteAllBytes($outputFile, $audio)
           Get-Item -LiteralPath $outputFile
         }
