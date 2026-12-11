@@ -5,7 +5,4 @@ node_modules/
 .github/agents/
 .github/instructions/
 
-.pytest_cache/
-.venv/
-
 Scripts/**/Run.js

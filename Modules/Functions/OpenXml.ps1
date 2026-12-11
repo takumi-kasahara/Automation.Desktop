@@ -340,6 +340,9 @@ function Set-OpenXmlPackageProperty {
     Requires the `DocumentFormat.OpenXml` assemblies that ship with this module.
     Supports spreadsheet, presentation, and word processing documents.
     This function supports ShouldProcess and can be used with -WhatIf and -Confirm.
+
+  .LINK
+    https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties
   #>
   [CmdletBinding(DefaultParameterSetName = 'ValuePathSet', SupportsShouldProcess)]
   [OutputType([OpenXmlPackageProperty], [void])]

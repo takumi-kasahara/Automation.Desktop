@@ -1,7 +1,7 @@
 ---
 document type: cmdlet
 external help file: Automation.Desktop-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties
 Locale: ja-JP
 Module Name: Automation.Desktop
 ms.date: 12/01/2026
@@ -347,4 +347,4 @@ This function supports ShouldProcess and can be used with -WhatIf and -Confirm.
 
 ## RELATED LINKS
 
-{{ Fill in the related links here }}
+- [OpenXmlPackage.PackageProperties Property](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties)

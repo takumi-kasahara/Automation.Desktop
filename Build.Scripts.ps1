@@ -4,7 +4,6 @@
 
 .DESCRIPTION
   This script copies the Run.cmd launcher into every script folder that contains a Main.cmd, Main.RunAs.cmd, Main.ps1, or Main.RunAs.ps1 entry point, and the Run.wsf launcher into every folder that contains a Main.js entry point.
-  It also creates a .cmd launcher in Tools/src for each Python tool.
   Generated launchers are overwritten and marked read-only on every run.
 
 .NOTES
@@ -44,12 +43,4 @@ ForEach-Object {
     $_ | Set-ItemProperty -Name IsReadOnly -Value $true
     return $_
   }
-} | Out-Host
-Get-ChildItem -LiteralPath '.\Tools\src' -File -Filter '*.py' |
-ForEach-Object {
-  $baseName = $_.BaseName
-  $destination = $_.DirectoryName | Join-Path -ChildPath "$baseName.cmd"
-  $item = Copy-Item -LiteralPath '.\.templates\python.cmd' -Destination $destination -Force -PassThru
-  $item | Set-ItemProperty -Name IsReadOnly -Value $true
-  return $item
 } | Out-Host

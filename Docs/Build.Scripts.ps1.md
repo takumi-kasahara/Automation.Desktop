@@ -31,7 +31,6 @@ This cmdlet has the following aliases,
 ## DESCRIPTION
 
 This script copies the Run.cmd launcher into every script folder that contains a Main.cmd, Main.RunAs.cmd, Main.ps1, or Main.RunAs.ps1 entry point, and the Run.wsf launcher into every folder that contains a Main.js entry point.
-It also creates a .cmd launcher in Tools/src for each Python tool.
 Generated launchers are overwritten and marked read-only on every run.
 
 ## EXAMPLES

@@ -1,9 +1,6 @@
 [hook "lint"]
   event = pre-commit
-  command = npm run lint && uvx ruff check --fix . && git update-index --again
-[hook "test"]
-  event = pre-commit
-  command = uv run pytest --verbose
+  command = npm run lint && git update-index --again
 [hook "parse-modules"]
   event = pre-commit
   command = .agents/skills/powershell-7/scripts/parse.cmd -Path ./Modules/ -Recurse

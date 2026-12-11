@@ -26,6 +26,9 @@
     'Test-PresentationExtension'
     'Test-WordprocessingExtension'
     #endregion
+    #region OpenXml.Presentation.ps1
+    'Get-PresentationSpeakerNote'
+    #endregion
     #region Path.psm1
     'Compress-EnvironmentVariable'
     'ConvertTo-LocalPath'
@@ -75,6 +78,10 @@
     'Stop-OllamaModel'
     'Get-ShellProfile'
     'Invoke-ShellScript'
+    #endregion
+    #region Utilities.Voicevox.ps1
+    'ConvertTo-VoicevoxAudio'
+    'Get-VoicevoxSpeaker'
     #endregion
   )
   CmdletsToExport   = @()
