@@ -98,7 +98,7 @@ function Install-Shortcut {
 
 $startMenu = Get-SpecialFolder -Name Programs | Join-Path -ChildPath '.Local\Scripts'
 if (Test-Path -LiteralPath $startMenu) {
-  Get-ChildItem -LiteralPath $startMenu -Filter '*.lnk' | Remove-Item
+  Get-ChildItem -LiteralPath $startMenu -File -Filter '*.lnk' | Remove-Item
 } else {
   New-Item -Path $startMenu -ItemType Directory | Out-Null
 }

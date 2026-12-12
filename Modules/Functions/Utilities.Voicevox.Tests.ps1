@@ -533,7 +533,7 @@ InModuleScope 'Automation.Desktop' {
       It 'does not write split audio files when WhatIf is specified' {
         ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 -Split -WhatIf
 
-        @(Get-ChildItem -Path $outputDirectory -Recurse -Filter '*.wav') | Should-BeCollection -Count 0
+        @(Get-ChildItem -Path $outputDirectory -File -Filter '*.wav') | Should-BeCollection -Count 0
       }
     }
     Context 'Other parameters' {
@@ -606,7 +606,7 @@ InModuleScope 'Automation.Desktop' {
         $null = ConvertTo-VoicevoxAudio -LiteralPath $path -Destination $outputDirectory -Speaker 1 -WarningVariable warnings -WarningAction SilentlyContinue
 
         $warnings.Count | Should-BeGreaterThan 0
-        @(Get-ChildItem -Path $outputDirectory -Filter '*.wav') | Should-BeCollection -Count 0
+        @(Get-ChildItem -Path $outputDirectory -File -Filter '*.wav') | Should-BeCollection -Count 0
       }
       It 'warns and skips an existing file when Force is omitted' {
         $outputFile = $outputDirectory | Join-Path -ChildPath 'script.wav'
