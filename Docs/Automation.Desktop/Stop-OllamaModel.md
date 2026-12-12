@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Stop-OllamaModel
 ---
@@ -20,7 +20,7 @@ Stops a running Ollama model.
 ### All
 
 ```
-Stop-OllamaModel [-All] [-WhatIf] [-Confirm]
+Stop-OllamaModel [-All] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

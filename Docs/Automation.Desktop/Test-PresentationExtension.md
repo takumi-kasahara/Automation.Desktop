@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-PresentationExtension
 ---
@@ -20,13 +20,13 @@ Determines whether one or more files use a presentation extension.
 ### PathSet (Default)
 
 ```
-Test-PresentationExtension [-Path] <string[]>
+Test-PresentationExtension [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-PresentationExtension -LiteralPath <string[]>
+Test-PresentationExtension -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

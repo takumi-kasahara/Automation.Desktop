@@ -4,7 +4,7 @@ external help file: Main.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Main.ps1
 ---
@@ -20,7 +20,7 @@ Synchronizes item dates between locations.
 ### __AllParameterSets
 
 ```
-Main.ps1 [[-LiteralPath] <string[]>]
+Main.ps1 [[-LiteralPath] <string[]>] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-burst
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Split-Pdf
 ---
@@ -21,14 +21,14 @@ Splits a PDF file into one page per output PDF using PDFtk burst.
 
 ```
 Split-Pdf [-Path] <string> -Destination <string> [-OwnerPassword <securestring>]
- [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [-UserPassword <securestring>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Split-Pdf -LiteralPath <string> -Destination <string> [-OwnerPassword <securestring>]
- [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [-UserPassword <securestring>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

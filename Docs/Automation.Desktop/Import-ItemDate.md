@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Import-ItemDate
 ---
@@ -20,7 +20,7 @@ Imports file and directory timestamps from a JSON file.
 ### PathSet (Default)
 
 ```
-Import-ItemDate [-Path] <string[]> [-Force] [-PassThru] [-WhatIf] [-Confirm]
+Import-ItemDate [-Path] <string[]> [-Force] [-PassThru] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

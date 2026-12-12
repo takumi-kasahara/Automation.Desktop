@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-DuplicateFile
 ---
@@ -21,13 +21,14 @@ Finds duplicate files in directories by extension, size, and hash.
 
 ```
 Get-DuplicateFile [-Path] <string[]> [-Recurse] [-Property <string[]>] [-Descending] [-Skip <int>]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-DuplicateFile -LiteralPath <string[]> [-Recurse] [-Property <string[]>] [-Descending]
- [-Skip <int>]
+ [-Skip <int>] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-ExifDate
 ---
@@ -21,12 +21,14 @@ Sets Exif timestamps on image files.
 
 ```
 Set-ExifDate [-Path] <string[]> [-Date] <datetime> [-Recurse] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Set-ExifDate [-Date] <datetime> -LiteralPath <string[]> [-Recurse] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-PdfExtension
 ---
@@ -20,13 +20,13 @@ title: Test-PdfExtension
 ### PathSet (Default)
 
 ```
-Test-PdfExtension [-Path] <string[]>
+Test-PdfExtension [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-PdfExtension -LiteralPath <string[]>
+Test-PdfExtension -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

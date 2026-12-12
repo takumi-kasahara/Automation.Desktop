@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Move-ItemToRecycleBin
 ---
@@ -20,13 +20,13 @@ Moves files or directories to the Windows Recycle Bin.
 ### PathSet (Default)
 
 ```
-Move-ItemToRecycleBin [-Path] <string[]> [-WhatIf] [-Confirm]
+Move-ItemToRecycleBin [-Path] <string[]> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Move-ItemToRecycleBin -LiteralPath <string[]> [-WhatIf] [-Confirm]
+Move-ItemToRecycleBin -LiteralPath <string[]> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Invoke-OllamaModel
 ---
@@ -20,7 +20,7 @@ Invokes an Ollama model to generate text.
 ### __AllParameterSets
 
 ```
-Invoke-OllamaModel [[-Prompt] <string>] [-WhatIf] [-Confirm]
+Invoke-OllamaModel [[-Prompt] <string>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

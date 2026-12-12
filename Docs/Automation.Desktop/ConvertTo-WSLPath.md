@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ConvertTo-WSLPath
 ---
@@ -20,13 +20,13 @@ Converts a Windows path to a WSL path.
 ### PathSet (Default)
 
 ```
-ConvertTo-WSLPath [-Path] <string[]> [-ArgumentList <string[]>]
+ConvertTo-WSLPath [-Path] <string[]> [-ArgumentList <string[]>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-ConvertTo-WSLPath -LiteralPath <string[]> [-ArgumentList <string[]>]
+ConvertTo-WSLPath -LiteralPath <string[]> [-ArgumentList <string[]>] [<CommonParameters>]
 ```
 
 ## ALIASES

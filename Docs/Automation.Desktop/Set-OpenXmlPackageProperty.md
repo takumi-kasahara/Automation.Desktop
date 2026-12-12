@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-OpenXmlPackageProperty
 ---
@@ -21,28 +21,28 @@ Writes package properties to Open XML documents.
 
 ```
 Set-OpenXmlPackageProperty [-Path] <string[]> [-Name] <string> [-Value] <Object> [-PassThru]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectPathSet
 
 ```
 Set-OpenXmlPackageProperty [-Path] <string[]> [-InputObject] <psobject> [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### PSObjectLiteralPathSet
 
 ```
 Set-OpenXmlPackageProperty [-InputObject] <psobject> -LiteralPath <string[]> [-PassThru] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### ValueLiteralPathSet
 
 ```
 Set-OpenXmlPackageProperty [-Name] <string> [-Value] <Object> -LiteralPath <string[]> [-PassThru]
- [-WhatIf] [-Confirm]
+ [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

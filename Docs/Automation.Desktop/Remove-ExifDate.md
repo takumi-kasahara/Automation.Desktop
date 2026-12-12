@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Remove-ExifDate
 ---
@@ -20,13 +20,14 @@ Removes Exif timestamps from image files.
 ### PathSet (Default)
 
 ```
-Remove-ExifDate [-Path] <string[]> [-Recurse] [-Force] [-WhatIf] [-Confirm]
+Remove-ExifDate [-Path] <string[]> [-Recurse] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Remove-ExifDate -LiteralPath <string[]> [-Recurse] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

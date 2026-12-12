@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-WordprocessingExtension
 ---
@@ -20,13 +20,13 @@ Determines whether one or more files use a word processing document extension.
 ### PathSet (Default)
 
 ```
-Test-WordprocessingExtension [-Path] <string[]>
+Test-WordprocessingExtension [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-WordprocessingExtension -LiteralPath <string[]>
+Test-WordprocessingExtension -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

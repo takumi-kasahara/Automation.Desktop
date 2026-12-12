@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Find-Application
 ---
@@ -20,7 +20,7 @@ title: Find-Application
 ### __AllParameterSets
 
 ```
-Find-Application [-Name] <string>
+Find-Application [-Name] <string> [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -42,7 +42,7 @@ This cmdlet has the following aliases,
 
 ### -Name
 
-{{ Fill Name Description }}
+The application file name to search for.
 
 ```yaml
 Type: System.String

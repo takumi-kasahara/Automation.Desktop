@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ConvertTo-NetworkPath
 ---
@@ -20,13 +20,13 @@ Converts a local filesystem path to a network share path.
 ### PathSet (Default)
 
 ```
-ConvertTo-NetworkPath [-Path] <string[]>
+ConvertTo-NetworkPath [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-ConvertTo-NetworkPath -LiteralPath <string[]>
+ConvertTo-NetworkPath -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

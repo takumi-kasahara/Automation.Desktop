@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Sync-ItemDate
 ---
@@ -20,13 +20,13 @@ Bulk synchronizes and fixes timestamps for files and directories.
 ### PathSet (Default)
 
 ```
-Sync-ItemDate [-Path] <string[]> [-Force] [-WhatIf] [-Confirm]
+Sync-ItemDate [-Path] <string[]> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Sync-ItemDate -LiteralPath <string[]> [-Force] [-WhatIf] [-Confirm]
+Sync-ItemDate -LiteralPath <string[]> [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

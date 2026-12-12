@@ -4,7 +4,7 @@ external help file: Main.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Main.ps1
 ---
@@ -20,7 +20,7 @@ Optimizes the Saved Pictures folder by removing duplicates, normalizing paths, a
 ### __AllParameterSets
 
 ```
-Main.ps1 [-Display]
+Main.ps1 [-Display] [<CommonParameters>]
 ```
 
 ## ALIASES

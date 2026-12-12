@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 12/12/2026
 PlatyPS schema version: 2024-05-01
 title: Compare-Csv
 ---
@@ -21,7 +21,7 @@ Compares two CSV files by row hash and returns mismatch summaries.
 
 ```
 Compare-Csv [-ReferencePath] <string> [-DifferencePath] <string> [-OnlyReference] [-OnlyDifference]
- [-Delimiter <char>] [-NoHeader]
+ [-Delimiter <char>] [-NoHeader] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -207,7 +207,7 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ### CompareCsvMismatch[]
 
-Object containing Path, Lines, Hash, and SimilarCandidates properties for a detected mismatch.
+{{ Fill in the Description }}
 
 ## NOTES
 

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://voicevox.hiroshiba.jp/
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ConvertTo-VoicevoxAudio
 ---
@@ -21,14 +21,14 @@ Converts text or PowerPoint speaker notes to WAV audio with VOICEVOX.
 
 ```
 ConvertTo-VoicevoxAudio [-Path] <string[]> -Destination <string> [-Speaker <int>] [-Url <string>]
- [-Split] [-Force] [-WhatIf] [-Confirm]
+ [-Split] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 ConvertTo-VoicevoxAudio -LiteralPath <string[]> -Destination <string> [-Speaker <int>]
- [-Url <string>] [-Split] [-Force] [-WhatIf] [-Confirm]
+ [-Url <string>] [-Split] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-PdfDump
 ---
@@ -22,6 +22,7 @@ Exports PDF metadata dump information using PDFtk.
 ```
 Export-PdfDump [-Path] <string> -Destination <string> [-Force] [-NoClobber]
  [-OwnerPassword <securestring>] [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

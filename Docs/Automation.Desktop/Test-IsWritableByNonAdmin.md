@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/windows/win32/secauthz/well-known-sids
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-IsWritableByNonAdmin
 ---
@@ -20,13 +20,13 @@ Tests whether a directory can be written by non-administrator principals.
 ### PathSet (Default)
 
 ```
-Test-IsWritableByNonAdmin [-Path] <string[]>
+Test-IsWritableByNonAdmin [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-IsWritableByNonAdmin -LiteralPath <string[]>
+Test-IsWritableByNonAdmin -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -127,8 +127,6 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 `$true` when an untrusted principal can control the directory.
 
 ## NOTES
-
-{{ Fill in the Notes }}
 
 ## RELATED LINKS
 

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://voicevox.hiroshiba.jp/
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-VoicevoxSpeaker
 ---
@@ -20,7 +20,7 @@ Gets the speaker styles that the VOICEVOX engine provides.
 ### __AllParameterSets
 
 ```
-Get-VoicevoxSpeaker [[-Url] <string>]
+Get-VoicevoxSpeaker [[-Url] <string>] [<CommonParameters>]
 ```
 
 ## ALIASES

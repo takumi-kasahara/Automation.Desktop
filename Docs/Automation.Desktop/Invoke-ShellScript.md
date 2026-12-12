@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Invoke-ShellScript
 ---
@@ -20,7 +20,7 @@ Runs a shell script with the specified shell.
 ### __AllParameterSets
 
 ```
-Invoke-ShellScript [-Path] <string> -Profile <string> [-WhatIf] [-Confirm]
+Invoke-ShellScript [-Path] <string> -Profile <string> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES
@@ -152,9 +152,13 @@ This cmdlet supports the common parameters: -Debug, -ErrorAction, -ErrorVariable
 
 ## INPUTS
 
+### System.String[]
+
+{{ Fill in the Description }}
+
 ## OUTPUTS
 
-### System.String
+### System.String[]
 
 The output produced by the shell script.
 
