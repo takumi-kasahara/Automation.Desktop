@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-SpreadsheetExtension
 ---
@@ -20,13 +20,13 @@ Checks whether the specified file paths are spreadsheet documents.
 ### PathSet (Default)
 
 ```
-Test-SpreadsheetExtension [-Path] <string[]>
+Test-SpreadsheetExtension [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-SpreadsheetExtension -LiteralPath <string[]>
+Test-SpreadsheetExtension -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

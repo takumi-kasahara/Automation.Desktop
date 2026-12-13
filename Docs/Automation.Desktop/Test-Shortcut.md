@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-Shortcut
 ---
@@ -20,13 +20,13 @@ Verifies that a shortcut points to an existing target.
 ### PathSet (Default)
 
 ```
-Test-Shortcut [-Path] <string[]>
+Test-Shortcut [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-Shortcut -LiteralPath <string[]>
+Test-Shortcut -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

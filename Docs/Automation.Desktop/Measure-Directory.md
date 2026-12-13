@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Measure-Directory
 ---
@@ -22,7 +22,7 @@ Calculates directory statistics and metadata summaries.
 ```
 Measure-Directory [-Path] <string[]> [-Recurse] [-Depth <uint>] [-AllStats] [-LongNames]
  [-LargeDirectories] [-LargeFiles] [-RecentCreatedDirectories] [-RecentCreatedFiles]
- [-RecentModifiedDirectories] [-RecentModifiedFiles] [-SimilarNames]
+ [-RecentModifiedDirectories] [-RecentModifiedFiles] [-SimilarNames] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
@@ -30,7 +30,7 @@ Measure-Directory [-Path] <string[]> [-Recurse] [-Depth <uint>] [-AllStats] [-Lo
 ```
 Measure-Directory -LiteralPath <string[]> [-Recurse] [-Depth <uint>] [-AllStats] [-LongNames]
  [-LargeDirectories] [-LargeFiles] [-RecentCreatedDirectories] [-RecentCreatedFiles]
- [-RecentModifiedDirectories] [-RecentModifiedFiles] [-SimilarNames]
+ [-RecentModifiedDirectories] [-RecentModifiedFiles] [-SimilarNames] [<CommonParameters>]
 ```
 
 ## ALIASES

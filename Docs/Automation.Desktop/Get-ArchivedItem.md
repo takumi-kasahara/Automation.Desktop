@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-ArchivedItem
 ---
@@ -20,13 +20,13 @@ Reads archived file metadata from a 7-Zip archive.
 ### PathSet (Default)
 
 ```
-Get-ArchivedItem [-Path] <string[]> [-Encoding <Encoding>]
+Get-ArchivedItem [-Path] <string[]> [-Encoding <Encoding>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-ArchivedItem -LiteralPath <string[]> [-Encoding <Encoding>]
+Get-ArchivedItem -LiteralPath <string[]> [-Encoding <Encoding>] [<CommonParameters>]
 ```
 
 ## ALIASES

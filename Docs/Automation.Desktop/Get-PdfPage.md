@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-PdfPage
 ---
@@ -21,12 +21,14 @@ Retrieves the page count of PDF files using QPDF.
 
 ```
 Get-PdfPage [-Path] <string[]> [-OwnerPassword <securestring>] [-UserPassword <securestring>]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Get-PdfPage -LiteralPath <string[]> [-OwnerPassword <securestring>] [-UserPassword <securestring>]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

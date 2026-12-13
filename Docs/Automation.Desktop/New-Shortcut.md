@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/troubleshoot/windows-client/admin-development/create-desktop-shortcut-with-wsh
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: New-Shortcut
 ---
@@ -22,7 +22,7 @@ Creates a Windows shortcut file (`.lnk`).
 ```
 New-Shortcut [-Path] <string> [-TargetPath] <string> [-WorkingDirectory <string>]
  [-Arguments <string>] [-Description <string>] [-IconLocation <string>] [-HotKey <string>]
- [-WindowStyle <string>] [-Force] [-WhatIf] [-Confirm]
+ [-WindowStyle <string>] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

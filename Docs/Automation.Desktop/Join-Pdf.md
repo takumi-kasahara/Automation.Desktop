@@ -1,10 +1,10 @@
 ---
 document type: cmdlet
 external help file: Automation.Desktop-Help.xml
-HelpUri: ''
+HelpUri: https://www.pdflabs.com/docs/pdftk-man-page/#dest-op-cat
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Join-Pdf
 ---
@@ -22,6 +22,7 @@ Joins PDF files into a single PDF by using PDFtk.
 ```
 Join-Pdf [-Path] <string[]> [-Destination <string>] [-Force] [-NoClobber]
  [-OwnerPassword <securestring>] [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
@@ -29,6 +30,7 @@ Join-Pdf [-Path] <string[]> [-Destination <string>] [-Force] [-NoClobber]
 ```
 Join-Pdf -LiteralPath <string[]> [-Destination <string>] [-Force] [-NoClobber]
  [-OwnerPassword <securestring>] [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

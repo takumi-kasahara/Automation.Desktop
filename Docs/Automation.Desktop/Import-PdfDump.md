@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Import-PdfDump
 ---
@@ -22,6 +22,7 @@ Imports PDF metadata dump information into PDF files using PDFtk.
 ```
 Import-PdfDump [-Path] <string> -Source <string> -Destination <string> [-Force]
  [-OwnerPassword <securestring>] [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/windows/win32/shell/folder-getdetailsof
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-ItemDetail
 ---
@@ -20,13 +20,13 @@ Retrieves Windows shell property details for files and folders.
 ### PathSet (Default)
 
 ```
-Get-ItemDetail [-Path] <string[]> [-Min <int>] [-Max <int>]
+Get-ItemDetail [-Path] <string[]> [-Min <int>] [-Max <int>] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-ItemDetail -LiteralPath <string[]> [-Min <int>] [-Max <int>]
+Get-ItemDetail -LiteralPath <string[]> [-Min <int>] [-Max <int>] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Export-ItemDate
 ---
@@ -21,14 +21,14 @@ Exports file and directory timestamps to a JSON file.
 
 ```
 Export-ItemDate [-Path] <string[]> [-Destination <string>] [-Force] [-NoClobber] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Export-ItemDate -LiteralPath <string[]> [-Destination <string>] [-Force] [-NoClobber] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

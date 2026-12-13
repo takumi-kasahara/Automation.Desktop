@@ -1,10 +1,10 @@
 ---
 document type: cmdlet
 external help file: Automation.Desktop-Help.xml
-HelpUri: ''
+HelpUri: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/robocopy
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Invoke-Robocopy
 ---
@@ -21,7 +21,7 @@ Mirrors a source directory to a destination using Robocopy.
 
 ```
 Invoke-Robocopy [-Source] <string> [-Destination] <string> [-NoClobber] [-NDL] [-NFL] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Remove-ItemAttribute
 ---
@@ -21,13 +21,14 @@ Removes one or more file or directory attributes.
 
 ```
 Remove-ItemAttribute [-Path] <string[]> -Attribute <FileAttributes> [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
 Remove-ItemAttribute -LiteralPath <string[]> -Attribute <FileAttributes> [-Force] [-WhatIf]
- [-Confirm]
+ [-Confirm] [<CommonParameters>]
 ```
 
 ## ALIASES

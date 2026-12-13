@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Test-PictureExtension
 ---
@@ -20,13 +20,13 @@ title: Test-PictureExtension
 ### PathSet (Default)
 
 ```
-Test-PictureExtension [-Path] <string[]>
+Test-PictureExtension [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Test-PictureExtension -LiteralPath <string[]>
+Test-PictureExtension -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

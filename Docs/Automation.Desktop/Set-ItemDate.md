@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Set-ItemDate
 ---
@@ -21,38 +21,40 @@ Sets or fixes file and directory timestamps, optionally using EXIF data.
 
 ```
 Set-ItemDate [-Path] <string[]> [-Date] <datetime> [-TimeFix] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ### ExifDatePathSet
 
 ```
-Set-ItemDate [-Path] <string[]> [-UseExif] [-Force] [-WhatIf] [-Confirm]
+Set-ItemDate [-Path] <string[]> [-UseExif] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### EachDatePathSet
 
 ```
 Set-ItemDate [-Path] <string[]> [-CreationTime <datetime>] [-LastWriteTime <datetime>]
- [-LastAccessTime <datetime>] [-TimeFix] [-Force] [-WhatIf] [-Confirm]
+ [-LastAccessTime <datetime>] [-TimeFix] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### ExifDateLiteralPathSet
 
 ```
-Set-ItemDate -LiteralPath <string[]> [-UseExif] [-Force] [-WhatIf] [-Confirm]
+Set-ItemDate -LiteralPath <string[]> [-UseExif] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### EachDateLiteralPathSet
 
 ```
 Set-ItemDate -LiteralPath <string[]> [-CreationTime <datetime>] [-LastWriteTime <datetime>]
- [-LastAccessTime <datetime>] [-TimeFix] [-Force] [-WhatIf] [-Confirm]
+ [-LastAccessTime <datetime>] [-TimeFix] [-Force] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ### AllDatesLiteralPathSet
 
 ```
 Set-ItemDate [-Date] <datetime> -LiteralPath <string[]> [-TimeFix] [-Force] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES

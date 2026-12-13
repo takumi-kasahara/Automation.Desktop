@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-SpecialFolder
 ---
@@ -20,7 +20,7 @@ title: Get-SpecialFolder
 ### __AllParameterSets
 
 ```
-Get-SpecialFolder
+Get-SpecialFolder [<CommonParameters>]
 ```
 
 ## ALIASES

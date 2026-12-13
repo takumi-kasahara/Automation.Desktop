@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.packaging.openxmlpackage.packageproperties
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-OpenXmlPackageProperty
 ---
@@ -20,13 +20,13 @@ Reads package properties from Open XML documents.
 ### PathSet (Default)
 
 ```
-Get-OpenXmlPackageProperty [-Path] <string[]>
+Get-OpenXmlPackageProperty [-Path] <string[]> [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-OpenXmlPackageProperty -LiteralPath <string[]>
+Get-OpenXmlPackageProperty -LiteralPath <string[]> [<CommonParameters>]
 ```
 
 ## ALIASES

@@ -18,8 +18,8 @@ Set-Location -LiteralPath $PSScriptRoot
 $programs = Get-SpecialFolder -Name Programs
 $settings = $programs | Join-Path -ChildPath '.Local'
 if (Test-Path -LiteralPath $settings) {
-  Get-ChildItem -LiteralPath $settings -Filter '*.lnk' | Remove-Item
-  Get-ChildItem -LiteralPath $settings -Filter '*.url' | Remove-Item
+  Get-ChildItem -LiteralPath $settings -File -Filter '*.lnk' | Remove-Item
+  Get-ChildItem -LiteralPath $settings -File -Filter '*.url' | Remove-Item
 } else {
   New-Item -Path $settings -ItemType Directory | Out-Null
 }

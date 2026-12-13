@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-EmptyDirectory
 ---
@@ -20,13 +20,13 @@ Gets empty directories from one or more paths.
 ### PathSet (Default)
 
 ```
-Get-EmptyDirectory [-Path] <string[]> [-Recurse]
+Get-EmptyDirectory [-Path] <string[]> [-Recurse] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-EmptyDirectory -LiteralPath <string[]> [-Recurse]
+Get-EmptyDirectory -LiteralPath <string[]> [-Recurse] [<CommonParameters>]
 ```
 
 ## ALIASES

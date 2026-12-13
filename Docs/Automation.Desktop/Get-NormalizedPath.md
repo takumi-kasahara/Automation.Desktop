@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-NormalizedPath
 ---
@@ -20,13 +20,13 @@ Normalizes Windows file and directory paths.
 ### PathSet (Default)
 
 ```
-Get-NormalizedPath [-Path] <string[]> [-Decompose] [-Compatible]
+Get-NormalizedPath [-Path] <string[]> [-Decompose] [-Compatible] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-NormalizedPath -LiteralPath <string[]> [-Decompose] [-Compatible]
+Get-NormalizedPath -LiteralPath <string[]> [-Decompose] [-Compatible] [<CommonParameters>]
 ```
 
 ## ALIASES

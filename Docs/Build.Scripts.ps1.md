@@ -4,7 +4,7 @@ external help file: Build.Scripts.ps1-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: ''
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Build.Scripts.ps1
 ---
@@ -20,7 +20,7 @@ Generates the launcher scripts for the entry points.
 ### __AllParameterSets
 
 ```
-Build.Scripts.ps1
+Build.Scripts.ps1 [<CommonParameters>]
 ```
 
 ## ALIASES

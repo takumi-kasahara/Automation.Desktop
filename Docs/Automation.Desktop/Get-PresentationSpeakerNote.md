@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.presentation.notesslide
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/01/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Get-PresentationSpeakerNote
 ---
@@ -20,13 +20,13 @@ Gets speaker notes from one or more PowerPoint presentation files.
 ### PathSet (Default)
 
 ```
-Get-PresentationSpeakerNote [-Path] <string[]> [-Range <string>] [-Force]
+Get-PresentationSpeakerNote [-Path] <string[]> [-Range <string>] [-Force] [<CommonParameters>]
 ```
 
 ### LiteralPathSet
 
 ```
-Get-PresentationSpeakerNote -LiteralPath <string[]> [-Range <string>] [-Force]
+Get-PresentationSpeakerNote -LiteralPath <string[]> [-Range <string>] [-Force] [<CommonParameters>]
 ```
 
 ## ALIASES

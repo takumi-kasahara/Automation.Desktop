@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 11/09/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: ConvertTo-Qdf
 ---
@@ -22,6 +22,7 @@ Converts a PDF file to QDF format using QPDF.
 ```
 ConvertTo-Qdf [-Path] <string> -Destination <string> [-Force] [-NoClobber]
  [-OwnerPassword <securestring>] [-UserPassword <securestring>] [-WhatIf] [-Confirm]
+ [<CommonParameters>]
 ```
 
 ## ALIASES
