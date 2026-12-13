@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Management.Automation
 using namespace System.Security.AccessControl
 using namespace System.Security.Principal
