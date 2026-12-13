@@ -1,4 +1,7 @@
-﻿<#
+﻿#Requires -RunAsAdministrator
+using namespace System.IO
+using namespace System.Management.Automation
+<#
 .SYNOPSIS
   Cleans and optimizes environment variables.
 
@@ -10,8 +13,6 @@
   Requires admin privileges to modify machine-level environment variables.
   The script exports user and machine environment variables to temporary `.reg` files.
 #>
-using namespace System.Management.Automation
-
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest
