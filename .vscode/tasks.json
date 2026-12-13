@@ -106,6 +106,48 @@
       }
     },
     {
+      "label": "psscriptanalyzer: modules",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-7\\scripts\\analyze.cmd",
+        "-Path",
+        ".\\Modules",
+        "-Recurse"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "test"
+      }
+    },
+    {
+      "label": "psscriptanalyzer: scripts",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-7\\scripts\\analyze.cmd",
+        "-Path",
+        ".\\Scripts",
+        "-Recurse"
+      ],
+      "problemMatcher": [],
+      "group": {
+        "kind": "test"
+      }
+    },
+    {
       "label": "cscript",
       "type": "shell",
       "command": "cscript.exe",
