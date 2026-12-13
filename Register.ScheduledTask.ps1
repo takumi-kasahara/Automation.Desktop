@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Core
+<#
 .SYNOPSIS
   Registers the scheduled tasks that run the scripts at logon.
 
@@ -13,9 +14,6 @@
 #>
 [CmdletBinding()]
 param ()
-if ($PSEdition -ne 'Core') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 

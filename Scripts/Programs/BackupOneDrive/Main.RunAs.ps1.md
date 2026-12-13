@@ -35,6 +35,10 @@ It identifies USB drives, stops the OneDrive process, and copies files from the 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

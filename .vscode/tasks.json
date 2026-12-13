@@ -63,7 +63,6 @@
       "problemMatcher": [],
       "hide": true
     },
-
     {
       "label": "pester",
       "type": "shell",
@@ -75,7 +74,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-7\\scripts\\pester.cmd",
+        ".agents\\skills\\powershell-7\\scripts\\Pester.cmd",
         "-Path",
         "${file}"
       ],
@@ -83,6 +82,27 @@
       "group": {
         "kind": "test",
         "isDefault": true
+      }
+    },
+    {
+      "label": "pester: all",
+      "type": "shell",
+      "command": "cmd.exe",
+      "args": [
+        "/D",
+        "/E:ON",
+        "/V:OFF",
+        "/S",
+        "/C",
+        "call",
+        ".agents\\skills\\powershell-7\\scripts\\Pester.cmd",
+        "-Path",
+        "Modules\\Functions",
+        "-Parallel"
+      ],
+      "problemMatcher": ["$pester"],
+      "group": {
+        "kind": "test"
       }
     },
     {
@@ -96,7 +116,7 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-7\\scripts\\analyze.cmd",
+        ".agents\\skills\\powershell-7\\scripts\\Analyze.cmd",
         "-Path",
         "${file}"
       ],
@@ -104,6 +124,14 @@
       "group": {
         "kind": "test"
       }
+    },
+    {
+      "label": "psscriptanalyzer: all",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test"
+      },
+      "dependsOn": ["psscriptanalyzer: modules", "psscriptanalyzer: scripts"]
     },
     {
       "label": "psscriptanalyzer: modules",
@@ -116,15 +144,16 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-7\\scripts\\analyze.cmd",
+        ".agents\\skills\\powershell-7\\scripts\\Analyze.cmd",
         "-Path",
-        ".\\Modules",
-        "-Recurse"
+        "Modules",
+        "-IncludeSuppressed",
+        "-Recurse",
+        "-OutputPath",
+        "violations.modules.json"
       ],
       "problemMatcher": [],
-      "group": {
-        "kind": "test"
-      }
+      "hide": true
     },
     {
       "label": "psscriptanalyzer: scripts",
@@ -137,15 +166,16 @@
         "/S",
         "/C",
         "call",
-        ".agents\\skills\\powershell-7\\scripts\\analyze.cmd",
+        ".agents\\skills\\powershell-7\\scripts\\Analyze.cmd",
         "-Path",
-        ".\\Scripts",
-        "-Recurse"
+        "Scripts",
+        "-IncludeSuppressed",
+        "-Recurse",
+        "-OutputPath",
+        "violations.scripts.json"
       ],
       "problemMatcher": [],
-      "group": {
-        "kind": "test"
-      }
+      "hide": true
     },
     {
       "label": "cscript",

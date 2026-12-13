@@ -35,6 +35,10 @@ It identifies the user's personal folder, creates a backup directory if needed, 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

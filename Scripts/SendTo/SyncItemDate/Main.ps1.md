@@ -34,6 +34,10 @@ This script synchronizes item dates between the specified paths.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### -LiteralPath

@@ -1,4 +1,6 @@
-﻿<#
+﻿#Requires -Modules Microsoft.PowerShell.PlatyPS
+#Requires -PSEdition Core
+<#
 .SYNOPSIS
   Generates Markdown command documentation for the repository PowerShell scripts.
 
@@ -31,8 +33,7 @@ npx.cmd prettier --write "$docs/{,**/}*.md"
 npx.cmd markdownlint-cli2 --fix "$docs/{,**/}*.md"
 
 $scripts = '.\Scripts'
-Get-ChildItem -LiteralPath $scripts -File -Recurse -Filter '*.ps1' |
-Where-Object -Property Name -In -Value 'Main.ps1', 'Main.RunAs.ps1' -PipelineVariable script |
+Get-ChildItem -LiteralPath $scripts -File -Recurse -Filter '*.ps1' -PipelineVariable script |
 ForEach-Object { Get-Command -Name $_ } |
 ForEach-Object { New-MarkdownCommandHelp -CommandInfo $_ -OutputFolder $script.Directory -Force }
 npx.cmd prettier --write "$scripts/{,**/}*.md"

@@ -33,15 +33,15 @@ function Test-TrustedDirectory {
     [string]
     $Path
   )
-  $separator = [IO.Path]::DirectorySeparatorChar
+  $separator = [Path]::DirectorySeparatorChar
   $roots = @(
     $env:ProgramFiles
     ${env:ProgramFiles(x86)}
     $env:SystemRoot
   ) |
   Where-Object { -not [string]::IsNullOrEmpty($_) } |
-  ForEach-Object { [IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($_)).TrimEnd('\') + $separator }
-  $target = [IO.Path]::GetFullPath($Path).TrimEnd('\') + $separator
+  ForEach-Object { $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($_).TrimEnd('\') + $separator }
+  $target = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path).TrimEnd('\') + $separator
   return @($roots | Where-Object { $target.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0
 }
 function Get-ApplicationDirectory {

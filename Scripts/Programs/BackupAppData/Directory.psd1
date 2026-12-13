@@ -1,7 +1,4 @@
 ﻿@{
-  ProgramData  = @(
-    'VMware'
-  )
   USERPROFILE  = @(
     '.apm'
     '.config'
@@ -9,12 +6,10 @@
     '.lmstudio'
     '.ollama'
     '.ssh'
-    '.theia-ide'
     '.vscode'
     '.vscode-insiders'
   )
   APPDATA      = @(
-    'AstroGrep'
     'BleachBit'
     'Code'            # Visual Studio Code
     'Code - Insiders' # Visual Studio Code - Insiders
@@ -33,10 +28,8 @@
     'StorageExplorer' # Azure Storage Explorer
     'Subversion'
     'texstudio'
-    'Theia IDE'
     'TortoiseGit'
     'TortoiseSVN'
-    'VMware'
     'Vortex'
   )
   LOCALAPPDATA = @(

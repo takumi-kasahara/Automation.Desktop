@@ -264,14 +264,15 @@ function Compare-Csv {
   .NOTES
     One-sided mismatches include similarity candidates ordered by Levenshtein-based similarity.
   #>
+  [CmdletBinding()]
   [OutputType([CompareCsvMismatch[]])]
   param (
     [Parameter(Mandatory, Position = 0)]
-    [ValidateScript({ Test-Path $_ -PathType Leaf })]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
     [string]
     $ReferencePath,
     [Parameter(Mandatory, Position = 1)]
-    [ValidateScript({ Test-Path $_ -PathType Leaf })]
+    [ValidateScript({ Test-Path -LiteralPath $_ -PathType Leaf })]
     [string]
     $DifferencePath,
     [switch]
@@ -385,6 +386,6 @@ function Compare-Csv {
       $result.Add($mismatch)
     }
   }
-  return @($result)
+  return [CompareCsvMismatch[]]$result
 }
 #endregion

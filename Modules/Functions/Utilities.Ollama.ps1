@@ -375,7 +375,7 @@ function Stop-OllamaModel {
         $global:LASTEXITCODE = 0
         $output = ollama ps 2>&1
         if ($LASTEXITCODE -ne 0) {
-          Write-Warning 'Could not list running models. Attempting to stop all known models.'
+          Write-Warning -Message 'Could not list running models. Attempting to stop all known models.'
           $models = Get-OllamaModel
         } else {
           $lines = $output -split "`n"

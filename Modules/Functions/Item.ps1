@@ -221,7 +221,7 @@ function Get-EmptyDirectory {
     $items |
     Where-Object -Property PSIsContainer |
     Get-ChildItem -Directory -Recurse:$Recurse -Force |
-    Where-Object { @($_ | Get-ChildItem -Force).Count -eq 0 }
+    Where-Object { @(Get-ChildItem -LiteralPath $_.FullName -Force).Count -eq 0 }
   }
   clean {
     Write-Progress -Completed
@@ -344,39 +344,39 @@ function Measure-Directory {
       if ($AllStats -or $RecentCreatedFiles) {
         $id++
         Write-Progress -Activity 'Calculate recent created files' -Id $id
-        $result = $_ | Get-ChildItem -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.RecentCreatedFiles = $result | Sort-Object -Property CreationTime -Descending -Top ([Math]::Max(1, [Math]::Ceiling([Math]::Sqrt(@($result).Count))))
       }
       if ($AllStats -or $RecentCreatedDirectories) {
         $id++
         Write-Progress -Activity 'Calculate recent created directories' -Id $id
-        $result = $_ | Get-ChildItem -Directory -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -Directory -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.RecentCreatedDirectories = $result | Sort-Object -Property CreationTime -Descending -Top ([Math]::Max(1, [Math]::Ceiling([Math]::Sqrt(@($result).Count))))
       }
       if ($AllStats -or $RecentModifiedFiles) {
         $id++
         Write-Progress -Activity 'Calculate recent modified files' -Id $id
-        $result = $_ | Get-ChildItem -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.RecentModifiedFiles = $result | Sort-Object -Property LastWriteTime -Descending -Top ([Math]::Max(1, [Math]::Ceiling([Math]::Sqrt(@($result).Count))))
       }
       if ($AllStats -or $RecentModifiedDirectories) {
         $id++
         Write-Progress -Activity 'Calculate recent modified directories' -Id $id
-        $result = $_ | Get-ChildItem -Directory -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -Directory -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.RecentModifiedDirectories = $result | Sort-Object -Property LastWriteTime -Descending -Top ([Math]::Max(1, [Math]::Ceiling([Math]::Sqrt(@($result).Count))))
       }
       if ($AllStats -or $LargeFiles) {
         $id++
         Write-Progress -Activity 'Calculate large files' -Id $id
-        $result = $_ | Get-ChildItem -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -File -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.LargeFiles = $result | Sort-Object -Property Length -Descending -Top ([Math]::Max(1, [Math]::Ceiling([Math]::Sqrt(@($result).Count))))
       }
       if ($AllStats -or $LargeDirectories) {
         $id++
         Write-Progress -Activity 'Calculate large directories' -Id $id
-        $result = $_ | Get-ChildItem -Directory -Recurse:$Recurse -Force -Depth:$Depth |
+        $result = Get-ChildItem -LiteralPath $_.FullName -Directory -Recurse:$Recurse -Force -Depth:$Depth |
         ForEach-Object {
-          $size = ($_ | Get-ChildItem -File -Recurse -Force | Measure-Object -Property Length -Sum)?.Sum
+          $size = (Get-ChildItem -LiteralPath $_.FullName -File -Recurse -Force | Measure-Object -Property Length -Sum)?.Sum
           $_ | Add-Member -NotePropertyName TotalSize -NotePropertyValue ($size ?? 0) -Force
           return $_
         } |
@@ -386,12 +386,11 @@ function Measure-Directory {
       if ($AllStats -or $LongNames) {
         $id++
         Write-Progress -Activity 'Calculate long names' -Id $id
-        $result = $_ | Get-ChildItem -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
+        $result = Get-ChildItem -LiteralPath $_.FullName -Recurse:$Recurse -Force -Depth:$Depth | ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ }
         $measure.LongNames = $result | Sort-Object { $_.Name.Length } -Descending -Top ([Math]::Ceiling([Math]::Sqrt(@($result).Count)))
       }
       if ($AllStats -or $SimilarNames) {
-        $directories = $_ |
-        Get-ChildItem -Directory -Force |
+        $directories = Get-ChildItem -LiteralPath $_.FullName -Directory -Force |
         ForEach-Object { ConvertTo-FileSystemInfo -InputObject $_ } |
         Sort-Object -Property CreationTime, LastWriteTime
         if (@($directories).Count -lt 2) {
@@ -827,7 +826,7 @@ function Sync-DirectoryDate {
     )
     $items |
     ForEach-Object {
-      $children = @($_ | Get-ChildItem -File -Recurse -Force:$Force)
+      $children = @(Get-ChildItem -LiteralPath $_.FullName -File -Recurse -Force:$Force)
       if ($children.Count -eq 0) {
         Write-Warning -Message "$_ is empty."
         return
@@ -911,9 +910,9 @@ function Sync-ItemDate {
     $files = @(
       $items |
       ForEach-Object {
-        $item = $_ | Get-Item -Force:$Force
+        $item = Get-Item -LiteralPath $_.FullName -Force:$Force
         if ($item.PSIsContainer) {
-          $_ | Get-ChildItem -File -Recurse -Force:$Force
+          Get-ChildItem -LiteralPath $_.FullName -File -Recurse -Force:$Force
         } else {
           $item
         }
@@ -923,7 +922,7 @@ function Sync-ItemDate {
       $items |
       Where-Object { $_.PSIsContainer } |
       ForEach-Object {
-        , ($_ | Get-Item -Force:$Force) + ($_ | Get-ChildItem -Directory -Recurse -Force:$Force)
+        , (Get-Item -LiteralPath $_.FullName -Force:$Force) + (Get-ChildItem -LiteralPath $_.FullName -Directory -Recurse -Force:$Force)
       }
     )
     # Step 1: Unblock files and set file timestamps.
@@ -1112,7 +1111,7 @@ function Export-ItemDate {
     $results = @()
     foreach ($root in $roots) {
       $outputPath = if ([string]::IsNullOrEmpty($Destination)) {
-        Join-Path -Path ([Path]::GetDirectoryName($root.FullName)) -ChildPath "$($root.Name).json"
+        [Path]::GetDirectoryName($root.FullName) | Join-Path -ChildPath "$($root.Name).json"
       } else {
         $Destination
       }
@@ -1129,7 +1128,7 @@ function Export-ItemDate {
         (Get-Item -LiteralPath $outputPath -Force).IsReadOnly = $false
       }
       $items = if ($root.PSIsContainer) {
-        $root | Get-ChildItem -File -Recurse -Force:$Force
+        Get-ChildItem -LiteralPath $root.FullName -File -Recurse -Force:$Force
       } else {
         $root
       }
@@ -1225,7 +1224,7 @@ function Import-ItemDate {
         continue
       }
       $records = @(Get-Content -LiteralPath $file -Raw | ConvertFrom-Json)
-      $directory = [Path]::GetDirectoryName([Path]::GetFullPath($file))
+      $directory = [Path]::GetDirectoryName($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($file))
       foreach ($record in $records) {
         $target = if ([Path]::IsPathRooted($record.Path)) {
           $record.Path

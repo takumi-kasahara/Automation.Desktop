@@ -6,7 +6,7 @@ using namespace System.Diagnostics.CodeAnalysis
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\pdftk.exe' -Value { $args }
     function Get-Password {

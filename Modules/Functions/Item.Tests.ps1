@@ -4,7 +4,7 @@
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   Describe 'Get-DuplicateFile' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
@@ -81,13 +81,13 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-DuplicateFile -Path 'C:\dir\*'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'C:\dir\file1.txt'
+        $result[0].Path | Should-BeString -Expected 'C:\dir\file1.txt'
       }
       It 'returns the duplicate file Path property by LiteralPath' {
         $result = Get-DuplicateFile -LiteralPath 'C:\dir'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'C:\dir\file1.txt'
+        $result[0].Path | Should-BeString -Expected 'C:\dir\file1.txt'
       }
     }
     Context 'Other parameters' {
@@ -100,7 +100,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-DuplicateFile -LiteralPath 'C:\dir' -Property 'LastWriteTime' -Descending
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'C:\dir\file2.txt'
+        $result[0].Path | Should-BeString -Expected 'C:\dir\file2.txt'
       }
     }
   }
@@ -149,13 +149,13 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-EmptyDirectory -Path 'C:\dir\*'
 
         @($result) | Should-BeCollection -Count 1
-        @($result)[0].FullName | Should-BeString 'C:\dir\emptydir'
+        @($result)[0].FullName | Should-BeString -Expected 'C:\dir\emptydir'
       }
       It 'returns the empty directory FullName property by LiteralPath' {
         $result = Get-EmptyDirectory -LiteralPath 'C:\dir'
 
         @($result) | Should-BeCollection -Count 1
-        @($result)[0].FullName | Should-BeString 'C:\dir\emptydir'
+        @($result)[0].FullName | Should-BeString -Expected 'C:\dir\emptydir'
       }
     }
     Context 'Other parameters' {
@@ -163,7 +163,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-EmptyDirectory -LiteralPath 'C:\dir' -Recurse
 
         @($result) | Should-BeCollection -Count 1
-        @($result)[0].FullName | Should-BeString 'C:\dir\emptydir'
+        @($result)[0].FullName | Should-BeString -Expected 'C:\dir\emptydir'
       }
     }
   }
@@ -211,13 +211,13 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -Path 'C:\dir\*' -RecentCreatedFiles
 
         $result.RecentCreatedFiles | Should-BeCollection -Count 1
-        $result.RecentCreatedFiles[0].FullName | Should-BeString 'C:\dir\file1.txt'
+        $result.RecentCreatedFiles[0].FullName | Should-BeString -Expected 'C:\dir\file1.txt'
       }
       It 'returns the recent created files with FullName property by LiteralPath' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -RecentCreatedFiles
 
         $result.RecentCreatedFiles | Should-BeCollection -Count 1
-        $result.RecentCreatedFiles[0].FullName | Should-BeString 'C:\dir\file1.txt'
+        $result.RecentCreatedFiles[0].FullName | Should-BeString -Expected 'C:\dir\file1.txt'
       }
     }
     Context 'Other parameters' {
@@ -256,7 +256,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -RecentCreatedDirectories
 
         $result.RecentCreatedDirectories | Should-BeCollection -Count 2
-        $result.RecentCreatedDirectories[0].FullName | Should-BeString 'C:\dir\newer'
+        $result.RecentCreatedDirectories[0].FullName | Should-BeString -Expected 'C:\dir\newer'
       }
       It 'returns recent modified files limited to the top square root count' {
         Mock -CommandName Get-ChildItem -ParameterFilter { $File } -MockWith {
@@ -303,8 +303,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -RecentModifiedFiles
 
         $result.RecentModifiedFiles | Should-BeCollection -Count 2
-        $result.RecentModifiedFiles[0].FullName | Should-BeString 'C:\dir\file2.txt'
-        $result.RecentModifiedFiles[1].FullName | Should-BeString 'C:\dir\file3.txt'
+        $result.RecentModifiedFiles[0].FullName | Should-BeString -Expected 'C:\dir\file2.txt'
+        $result.RecentModifiedFiles[1].FullName | Should-BeString -Expected 'C:\dir\file3.txt'
       }
       It 'returns large directories with calculated total sizes' {
         Mock -CommandName Get-ChildItem -ParameterFilter { $Directory -and -not $File } -MockWith {
@@ -371,10 +371,10 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -LargeDirectories
 
         $result.LargeDirectories | Should-BeCollection -Count 2
-        $result.LargeDirectories[0].FullName | Should-BeString 'C:\dir\gamma'
-        $result.LargeDirectories[1].FullName | Should-BeString 'C:\dir\delta'
-        $result.LargeDirectories[0].PSObject.Properties.Name | Should-ContainCollection 'TotalSize'
-        $result.LargeDirectories[1].PSObject.Properties.Name | Should-ContainCollection 'TotalSize'
+        $result.LargeDirectories[0].FullName | Should-BeString -Expected 'C:\dir\gamma'
+        $result.LargeDirectories[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'TotalSize'
+        $result.LargeDirectories[1].FullName | Should-BeString -Expected 'C:\dir\delta'
+        $result.LargeDirectories[1].PSObject.Properties.Name | Should-ContainCollection -Expected 'TotalSize'
       }
       It 'returns long names sorted by descending length' {
         Mock -CommandName Get-ChildItem -ParameterFilter { -not $File -and -not $Directory } -MockWith {
@@ -409,8 +409,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -LongNames
 
         $result.LongNames | Should-BeCollection -Count 2
-        $result.LongNames[0].Name | Should-BeString 'very-very-long-name.txt'
-        $result.LongNames[1].Name | Should-BeString 'medium-name.txt'
+        $result.LongNames[0].Name | Should-BeString -Expected 'very-very-long-name.txt'
+        $result.LongNames[1].Name | Should-BeString -Expected 'medium-name.txt'
       }
       It 'returns similar directory pairs' {
         Mock -CommandName Get-ChildItem -ParameterFilter { $Directory -and -not $Recurse } -MockWith {
@@ -437,8 +437,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Measure-Directory -LiteralPath 'C:\dir' -SimilarNames
 
         $result.SimilarNames | Should-BeCollection -Count 1
-        $result.SimilarNames[0].OlderItem.Name | Should-BeString 'report-2024'
-        $result.SimilarNames[0].NewerItem.Name | Should-BeString 'report-2025'
+        $result.SimilarNames[0].OlderItem.Name | Should-BeString -Expected 'report-2024'
+        $result.SimilarNames[0].NewerItem.Name | Should-BeString -Expected 'report-2025'
       }
     }
     Context 'Edge cases' {
@@ -506,8 +506,8 @@ InModuleScope 'Automation.Desktop' {
 
         Set-ItemAttribute -Path 'C:\dir\*.txt' -Attribute ReadOnly
 
-        $item1.Attributes | Should-Be ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
-        $item2.Attributes | Should-Be ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
+        $item1.Attributes | Should-Be -Expected ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
+        $item2.Attributes | Should-Be -Expected ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
         Should-Invoke -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\*.txt' -and $Force -eq $true } -Times 1 -Exactly
       }
       It 'sets the attribute by Path with ValueFromPipeline' {
@@ -530,7 +530,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-ItemAttribute -LiteralPath 'C:\dir\file.txt' -Attribute ReadOnly
 
-        $item.Attributes | Should-Be ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
       }
       It 'sets the attribute by LiteralPath with ValueFromPipelineByPropertyName' {
         [PSCustomObject]@{ PSPath = 'C:\dir\file.txt' } | Set-ItemAttribute -Attribute ReadOnly
@@ -549,7 +549,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly -Force -WhatIf
 
-        $item.Attributes | Should-Be ([FileAttributes]::Normal)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Normal)
       }
       It 'suppresses ShouldProcess when Force is supplied with Confirm' {
         $item = [PSCustomObject]@{
@@ -561,7 +561,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly -Force -Confirm
 
-        $item.Attributes | Should-Be ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Normal -bor [FileAttributes]::ReadOnly)
       }
     }
     Context 'Other parameters' {
@@ -601,7 +601,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly
 
-        $item.Attributes | Should-Be ([FileAttributes]::ReadOnly)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::ReadOnly)
       }
     }
   }
@@ -634,7 +634,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly
 
-        $item.Attributes | Should-Be ([FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Archive)
       }
       It 'removes the attribute by Path with ValueFromPipeline' {
         'C:\dir\file.txt' | Remove-ItemAttribute -Attribute ReadOnly
@@ -657,7 +657,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -LiteralPath 'C:\dir\file.txt' -Attribute ReadOnly
 
-        $item.Attributes | Should-Be ([FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Archive)
       }
       It 'removes the attribute by LiteralPath with ValueFromPipelineByPropertyName' {
         [PSCustomObject]@{ PSPath = 'C:\dir\file.txt' } | Remove-ItemAttribute -Attribute ReadOnly
@@ -676,7 +676,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly -Force -WhatIf | Out-Null
 
-        $item.Attributes | Should-Be ([FileAttributes]::ReadOnly -bor [FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::ReadOnly -bor [FileAttributes]::Archive)
       }
       It 'suppresses ShouldProcess when Force is supplied with Confirm' {
         $item = [PSCustomObject]@{
@@ -688,7 +688,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly -Force -Confirm
 
-        $item.Attributes | Should-Be ([FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Archive)
       }
     }
     Context 'Other parameters' {
@@ -728,7 +728,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly
 
-        $item.Attributes | Should-Be ([FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Archive)
       }
       It 'removes the attribute when Force is supplied even if it is missing' {
         $item = [PSCustomObject]@{
@@ -740,7 +740,7 @@ InModuleScope 'Automation.Desktop' {
 
         Remove-ItemAttribute -Path 'C:\dir\file.txt' -Attribute ReadOnly -Force
 
-        $item.Attributes | Should-Be ([FileAttributes]::Archive)
+        $item.Attributes | Should-Be -Expected ([FileAttributes]::Archive)
       }
     }
   }
@@ -863,22 +863,26 @@ InModuleScope 'Automation.Desktop' {
       Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\dir\*' } -MockWith {
         [PSCustomObject]@{
           Path          = 'C:\dir\sub1'
+          FullName      = 'C:\dir\sub1'
           PSIsContainer = $true
         }
         [PSCustomObject]@{
           Path          = 'C:\dir\sub2'
+          FullName      = 'C:\dir\sub2'
           PSIsContainer = $true
         }
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir' -or $PSPath -eq 'C:\dir' } -MockWith {
         [PSCustomObject]@{
           Path          = 'C:\dir'
+          FullName      = 'C:\dir'
           PSIsContainer = $true
         }
       }
       Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\empty' -or $PSPath -eq 'C:\empty' } -MockWith {
         [PSCustomObject]@{
           Path          = 'C:\empty'
+          FullName      = 'C:\empty'
           PSIsContainer = $true
         }
       }
@@ -909,7 +913,7 @@ InModuleScope 'Automation.Desktop' {
           $LastAccessTime -eq [datetime]'2025-01-04' -and
           $TimeFix -eq $true -and
           $Force -eq $false
-        } -Exactly 1
+        } -Times 1 -Exactly
         Should-Invoke -CommandName Set-ItemDate -ParameterFilter {
           $Path -eq 'C:\dir\sub2' -and
           $CreationTime -eq [datetime]'2025-01-01' -and
@@ -917,7 +921,7 @@ InModuleScope 'Automation.Desktop' {
           $LastAccessTime -eq [datetime]'2025-01-04' -and
           $TimeFix -eq $true -and
           $Force -eq $false
-        } -Exactly 1
+        } -Times 1 -Exactly
       }
       It 'synchronizes directory timestamps by Path with ValueFromPipeline' {
         'C:\dir\*' | Sync-DirectoryDate
@@ -972,8 +976,8 @@ InModuleScope 'Automation.Desktop' {
         Sync-DirectoryDate -LiteralPath 'C:\empty' -WarningVariable warnings
 
         Should-Invoke -CommandName Set-ItemDate -Times 0 -Exactly
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should-MatchString 'is empty\.'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'is empty\.'
       }
     }
   }
@@ -1053,14 +1057,14 @@ InModuleScope 'Automation.Desktop' {
       It 'processes items by LiteralPath' {
         Sync-ItemDate -LiteralPath 'C:\dir' -Force | Out-Null
 
-        Should-Invoke -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir' } -Times 1 -Exactly
+        Should-Invoke -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir' } -Times 3 -Exactly
         Should-Invoke -CommandName Set-ItemDate -ParameterFilter { $TimeFix -eq $true } -Times 2 -Exactly
         Should-Invoke -CommandName Sync-DirectoryDate -Times 2 -Exactly
       }
       It 'processes items by LiteralPath with ValueFromPipelineByPropertyName' {
         [PSCustomObject]@{ PSPath = 'C:\dir' } | Sync-ItemDate -Force | Out-Null
 
-        Should-Invoke -CommandName Get-Item -ParameterFilter { $PSPath -eq 'C:\dir' } -Times 1 -Exactly
+        Should-Invoke -CommandName Get-Item -ParameterFilter { $PSPath -eq 'C:\dir' } -Times 3 -Exactly
       }
     }
     Context 'SupportsShouldProcess' {
@@ -1135,8 +1139,8 @@ InModuleScope 'Automation.Desktop' {
         $warnings = @()
         Sync-ItemDate -LiteralPath 'C:\dir\file.txt' -Force -WarningVariable warnings | Out-Null
 
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should-MatchString 'cannot unblock'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'cannot unblock'
       }
       It 'writes a warning when unblocking a PDF fails' {
         Mock -CommandName Test-PdfExtension -MockWith { $true }
@@ -1146,8 +1150,8 @@ InModuleScope 'Automation.Desktop' {
         $warnings = @()
         Sync-ItemDate -LiteralPath 'C:\dir\file.txt' -Force -WarningVariable warnings | Out-Null
 
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should-MatchString 'cannot decrypt'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'cannot decrypt'
       }
       It 'skips EXIF updates when no EXIF dates are present' {
         Mock -CommandName Get-ExifDate -MockWith {
@@ -1312,7 +1316,7 @@ InModuleScope 'Automation.Desktop' {
         Export-ItemDate -LiteralPath 'C:\dir'
 
         Should-Invoke -CommandName Out-File -Times 1 -Exactly -ParameterFilter {
-          $LiteralPath -eq (Join-Path -Path 'C:\' -ChildPath 'dir.json')
+          $LiteralPath -eq ('C:\' | Join-Path -ChildPath 'dir.json')
         }
       }
       It 'saves each directory to its own {folder name}.json in its parent folder when Destination is omitted for multiple directories' {
@@ -1357,10 +1361,10 @@ InModuleScope 'Automation.Desktop' {
 
         Should-Invoke -CommandName Out-File -Times 2 -Exactly
         Should-Invoke -CommandName Out-File -Times 1 -Exactly -ParameterFilter {
-          $LiteralPath -eq (Join-Path -Path 'C:\' -ChildPath 'dir1.json')
+          $LiteralPath -eq ('C:\' | Join-Path -ChildPath 'dir1.json')
         }
         Should-Invoke -CommandName Out-File -Times 1 -Exactly -ParameterFilter {
-          $LiteralPath -eq (Join-Path -Path 'C:\' -ChildPath 'dir2.json')
+          $LiteralPath -eq ('C:\' | Join-Path -ChildPath 'dir2.json')
         }
       }
       It 'throws when Destination is omitted for a file' {
@@ -1437,8 +1441,8 @@ InModuleScope 'Automation.Desktop' {
       It 'returns a single-element array with the destination file path' {
         $result = Export-ItemDate -Path 'C:\dir\*' -Destination 'C:\dir\timestamps.json'
 
-        $result.Count | Should-Be 1
-        $result.FullName | Should-BeString 'C:\dir\timestamps.json'
+        $result | Should-BeCollection -Count 1
+        $result.FullName | Should-BeString -Expected 'C:\dir\timestamps.json'
       }
       It 'writes content to exactly one destination file' {
         Export-ItemDate -Path 'C:\dir\*' -Destination 'C:\dir\timestamps.json'
@@ -1488,9 +1492,9 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(Export-ItemDate -LiteralPath 'C:\dir1', 'C:\dir2')
 
-        $result.Count | Should-Be 2
-        $result.FullName | Should-ContainCollection (Join-Path -Path 'C:\' -ChildPath 'dir1.json')
-        $result.FullName | Should-ContainCollection (Join-Path -Path 'C:\' -ChildPath 'dir2.json')
+        $result | Should-BeCollection -Count 2
+        $result.FullName | Should-ContainCollection -Expected ('C:\' | Join-Path -ChildPath 'dir1.json')
+        $result.FullName | Should-ContainCollection -Expected ('C:\' | Join-Path -ChildPath 'dir2.json')
       }
     }
   }
@@ -1573,7 +1577,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Import-ItemDate -Path 'C:\dir\timestamps.json' -PassThru
 
         $result | Should-NotBeNull
-        $result.FullName | Should-BeString 'C:\dir\file.txt'
+        $result.FullName | Should-BeString -Expected 'C:\dir\file.txt'
         Should-Invoke -CommandName Get-Item -Times 1 -Exactly -ParameterFilter { $LiteralPath -eq 'C:\dir\file.txt' }
       }
       It 'does not return output by default' {
@@ -1602,8 +1606,8 @@ InModuleScope 'Automation.Desktop' {
         Import-ItemDate -Path 'C:\dir\timestamps.json' -WarningVariable warnings
 
         Should-Invoke -CommandName Set-ItemProperty -Times 0 -Exactly
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should -Match 'file hash does not match'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'file hash does not match'
       }
       It 'skips timestamps when target file does not exist' {
         Mock -CommandName Test-Path -ParameterFilter { $LiteralPath -eq 'C:\dir\file.txt' } -MockWith { $false }
@@ -1612,8 +1616,8 @@ InModuleScope 'Automation.Desktop' {
         Import-ItemDate -Path 'C:\dir\timestamps.json' -WarningVariable warnings
 
         Should-Invoke -CommandName Set-ItemProperty -Times 0 -Exactly
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should -Match 'does not exist'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'does not exist'
       }
       It 'skips timestamps when target is a directory' {
         Mock -CommandName Test-Path -ParameterFilter { $LiteralPath -eq 'C:\dir\file.txt' -and -not $PathType } -MockWith { $true }
@@ -1625,8 +1629,8 @@ InModuleScope 'Automation.Desktop' {
         Import-ItemDate -Path 'C:\dir\timestamps.json' -WarningVariable warnings
 
         Should-Invoke -CommandName Set-ItemProperty -Times 0 -Exactly
-        $warnings.Count | Should-Be 1
-        $warnings[0].Message | Should -Match 'is not a file'
+        $warnings | Should-BeCollection -Count 1
+        $warnings[0].Message | Should-MatchString -Expected 'is not a file'
       }
     }
     Context 'Edge cases' {
