@@ -78,7 +78,8 @@ function Get-ExifDate {
         } catch {
           Write-Error -ErrorRecord $_
           return
-        }        $result = Resolve-Path -LiteralPath $_
+        }
+        $result = Resolve-Path -LiteralPath $_
         $result | Add-Member -MemberType NoteProperty -Name 'CreationTime' -Value $prop.Created
         $result | Add-Member -MemberType NoteProperty -Name 'LastWriteTime' -Value $prop.Modified
         return $result

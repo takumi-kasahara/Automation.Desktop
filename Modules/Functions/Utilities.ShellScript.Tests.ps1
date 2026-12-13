@@ -5,7 +5,7 @@ using module .\..\Automation.Desktop.psd1
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   Describe 'Get-GitBashPath' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
@@ -18,7 +18,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-GitBashPath
 
-        $result | Should-BeString 'C:\Program Files\Git\bin\bash.exe'
+        $result | Should-BeString -Expected 'C:\Program Files\Git\bin\bash.exe'
       }
     }
     Context 'Edge cases' {
@@ -27,7 +27,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-GitBashPath
 
-        Should-BeNull $result
+        $result | Should-BeNull
       }
       It 'returns nothing when bash.exe does not exist' {
         Mock -CommandName Get-Command -ParameterFilter { $Name -eq 'git.exe' } -MockWith {
@@ -37,7 +37,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-GitBashPath
 
-        Should-BeNull $result
+        $result | Should-BeNull
       }
     }
   }
@@ -58,8 +58,8 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Get-WSLDistribution)
 
         $result | Should-BeCollection -Count 2
-        $result[0] | Should-BeString 'Debian'
-        $result[1] | Should-BeString 'Ubuntu'
+        $result[0] | Should-BeString -Expected 'Debian'
+        $result[1] | Should-BeString -Expected 'Ubuntu'
       }
     }
     Context 'Edge cases' {
@@ -68,7 +68,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(Get-WSLDistribution)
 
-        $result.Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
       }
       It 'returns nothing when wsl.exe fails' {
         Mock -CommandName wsl.exe -MockWith {
@@ -78,7 +78,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(Get-WSLDistribution)
 
-        $result.Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
       }
     }
   }
@@ -91,12 +91,12 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Get-ShellProfile)
 
         $result | Should-BeCollection -Count 2
-        $result[0].Name | Should-BeString 'Git Bash'
-        $result[0].Kind | Should-BeString 'Git'
-        $result[0].Executable | Should-BeString 'C:\Program Files\Git\bin\bash.exe'
-        $result[1].Name | Should-BeString 'Debian'
-        $result[1].Kind | Should-BeString 'WSL'
-        $result[1].Distro | Should-BeString 'Debian'
+        $result[0].Name | Should-BeString -Expected 'Git Bash'
+        $result[0].Kind | Should-BeString -Expected 'Git'
+        $result[0].Executable | Should-BeString -Expected 'C:\Program Files\Git\bin\bash.exe'
+        $result[1].Name | Should-BeString -Expected 'Debian'
+        $result[1].Kind | Should-BeString -Expected 'WSL'
+        $result[1].Distro | Should-BeString -Expected 'Debian'
       }
     }
     Context 'Edge cases' {
@@ -106,7 +106,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(Get-ShellProfile)
 
-        $result.Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
       }
     }
   }
@@ -152,7 +152,7 @@ InModuleScope 'Automation.Desktop' {
       It 'returns the output of the shell script' {
         $result = Invoke-ShellScript -Path 'C:\scripts\build.sh' -Profile 'Git Bash'
 
-        $result | Should-BeString 'bash output'
+        $result | Should-BeString -Expected 'bash output'
       }
     }
     Context 'SupportsShouldProcess' {

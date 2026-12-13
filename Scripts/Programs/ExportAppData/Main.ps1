@@ -1,4 +1,6 @@
-﻿<#
+﻿using namespace System.IO
+using namespace System.Xml.Linq
+<#
 .SYNOPSIS
   Exports application data to a backup location.
 
@@ -10,9 +12,6 @@
   Requires Chocolatey and Winget to be installed.
   The script exports both Chocolatey and Winget package lists.
 #>
-using namespace System.IO
-using namespace System.Xml.Linq
-
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest

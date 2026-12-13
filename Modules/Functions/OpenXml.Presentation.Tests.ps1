@@ -7,7 +7,7 @@ using namespace System.Diagnostics.CodeAnalysis
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     function New-TestPresentation {
       [CmdletBinding()]
@@ -68,21 +68,21 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-PresentationSpeakerNote -Path $path
 
-        $result.Items[0].Text | Should-BeString $text
+        $result.Items[0].Text | Should-BeString -Expected $text
       }
       It 'gets speaker notes by LiteralPath' {
         New-TestPresentation -Path $path -Slide @(@{ Text = $text }) | Out-Null
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        $result.Items[0].Text | Should-BeString $text
+        $result.Items[0].Text | Should-BeString -Expected $text
       }
       It 'gets speaker notes from the pipeline by property name' {
         New-TestPresentation -Path $path -Slide @(@{ Text = $text }) | Out-Null
 
         $result = [PSCustomObject]@{ Path = $path } | Get-PresentationSpeakerNote
 
-        $result.Items[0].Text | Should-BeString $text
+        $result.Items[0].Text | Should-BeString -Expected $text
       }
     }
     Context 'Output' {
@@ -91,9 +91,9 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        $result.GetType().Name | Should-BeString 'SpeakerNotes'
-        $result.Path | Should-BeString $path
-        $result.Items.GetType().Name | Should-BeString 'SpeakerNote[]'
+        $result.GetType().Name | Should-BeString -Expected 'SpeakerNotes'
+        $result.Path | Should-BeString -Expected $path
+        $result.Items.GetType().Name | Should-BeString -Expected 'SpeakerNote[]'
       }
       It 'numbers each note by the slide index' {
         New-TestPresentation -Path $path -Slide @(@{ }, @{ Text = $text }) | Out-Null
@@ -101,28 +101,28 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
         $result.Items | Should-BeCollection -Count 1
-        $result.Items[0].Page | Should-Be 2
+        $result.Items[0].Page | Should-Be -Expected 2
       }
       It 'keeps every paragraph of a note' {
         New-TestPresentation -Path $path -Slide @(@{ Text = "first`r`nsecond" }) | Out-Null
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        $result.Items[0].Text | Should-BeString "first`rsecond"
+        $result.Items[0].Text | Should-BeString -Expected "first`rsecond"
       }
       It 'does not include slides without a note' {
         New-TestPresentation -Path $path -Slide @(@{ }, @{ Text = $text }) | Out-Null
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        @($result.Items).Count | Should-Be 1
+        $result.Items | Should-BeCollection -Count 1
       }
       It 'returns no item when the presentation has no slide' {
         New-TestPresentation -Path $path | Out-Null
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        @($result.Items).Count | Should-Be 0
+        $result.Items | Should-BeCollection -Count 0
       }
     }
     Context 'Other parameters' {
@@ -132,7 +132,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
         $result.Items | Should-BeCollection -Count 1
-        $result.Items[0].Text | Should-BeString 'visible'
+        $result.Items[0].Text | Should-BeString -Expected 'visible'
       }
       It 'includes hidden slides with Force' {
         New-TestPresentation -Path $path -Slide @(@{ Text = 'visible' }, @{ Text = 'hidden'; Hidden = $true }) | Out-Null
@@ -140,7 +140,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path -Force
 
         $result.Items | Should-BeCollection -Count 2
-        $result.Items[1].Text | Should-BeString 'hidden'
+        $result.Items[1].Text | Should-BeString -Expected 'hidden'
       }
       It 'selects the slides specified by Range' {
         New-TestPresentation -Path $path -Slide @(@{ Text = 'one' }, @{ Text = 'two' }, @{ Text = 'three' }) | Out-Null
@@ -148,8 +148,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path -Range '1, 3'
 
         $result.Items | Should-BeCollection -Count 2
-        $result.Items[0].Page | Should-Be 1
-        $result.Items[1].Page | Should-Be 3
+        $result.Items[0].Page | Should-Be -Expected 1
+        $result.Items[1].Page | Should-Be -Expected 3
       }
       It 'selects the slides specified by a reverse Range' {
         New-TestPresentation -Path $path -Slide @(@{ Text = 'one' }, @{ Text = 'two' }) | Out-Null
@@ -157,8 +157,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-PresentationSpeakerNote -LiteralPath $path -Range '2-1'
 
         $result.Items | Should-BeCollection -Count 2
-        $result.Items[0].Page | Should-Be 2
-        $result.Items[1].Page | Should-Be 1
+        $result.Items[0].Page | Should-Be -Expected 2
+        $result.Items[1].Page | Should-Be -Expected 1
       }
     }
     Context 'Edge cases' {
@@ -168,7 +168,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-PresentationSpeakerNote -LiteralPath $path
 
-        $result.Items[0].Text | Should-BeString $text
+        $result.Items[0].Text | Should-BeString -Expected $text
       }
       It 'throws when the document is not a presentation' {
         $path = $directory | Join-Path -ChildPath 'Book.xlsx'

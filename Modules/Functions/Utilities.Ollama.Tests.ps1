@@ -5,7 +5,7 @@ using module .\..\Automation.Desktop.psd1
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   Describe 'Get-OllamaModel' {
     BeforeAll {
       Mock -CommandName ollama -MockWith {
@@ -28,14 +28,15 @@ mistral   2c1a2b3d 4.1GB 1 week ago
       It 'returns models' {
         $result = Get-OllamaModel
 
-        $result | Should -Not -BeNullOrEmpty
+        $result | Should-BeCollection -Count 3
+        $result | ForEach-Object { $_ | Should-HaveType -Expected [PSCustomObject] }
       }
       It 'returns objects with Id and Name' {
         $result = Get-OllamaModel
 
-        $result[0].PSObject.Properties.Name | Should -Be @('Id', 'Name')
-        $result[0].Name | Should -Be 'llama2'
-        $result[0].Id | Should -Be '78e8c1b9'
+        $result[0].PSObject.Properties.Name | Should-BeCollection -Expected @('Id', 'Name')
+        $result[0].Name | Should-BeString -Expected 'llama2'
+        $result[0].Id | Should-BeString -Expected '78e8c1b9'
       }
       It 'returns no models when the command response is empty' {
         Mock -CommandName ollama -MockWith {
@@ -49,7 +50,7 @@ mistral   2c1a2b3d 4.1GB 1 week ago
 
         $result = @(Get-OllamaModel)
 
-        $result.Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
       }
     }
   }
@@ -60,7 +61,9 @@ mistral   2c1a2b3d 4.1GB 1 week ago
           [string]
           $Command
         )
-        if ($Command -eq 'rm') { return '' }
+        if ($Command -eq 'rm') {
+          return ''
+        }
         if ($Command -eq 'list') {
           return @'
 NAME                 ID           SIZE      MODIFIED
@@ -81,7 +84,7 @@ codellama a8f8b622 3.8GB 3 days ago
       It 'handles Name parameter' {
         Remove-OllamaModel -Name 'llama2'
 
-        Should-Invoke -CommandName ollama -Times 1
+        Should-Invoke -CommandName ollama -Times 1 -Exactly
       }
     }
     Context 'SupportShouldProcess' {
@@ -103,7 +106,9 @@ codellama a8f8b622 3.8GB 3 days ago
             [string]
             $Command
           )
-          if ($Command -eq 'rm') { throw 'Failed to remove' }
+          if ($Command -eq 'rm') {
+            throw 'Failed to remove'
+          }
           return [string]::Empty
         }
 
@@ -118,7 +123,9 @@ codellama a8f8b622 3.8GB 3 days ago
           [string]
           $Command
         )
-        if ($Command -eq 'pull') { return '' }
+        if ($Command -eq 'pull') {
+          return ''
+        }
         if ($Command -eq 'list') {
           return @'
 NAME      ID       SIZE  MODIFIED
@@ -139,12 +146,12 @@ codellama a8f8b622 3.8GB 3 days ago
       It 'handles Name parameter' {
         Update-OllamaModel -Name 'llama2'
 
-        Should-Invoke -CommandName ollama -Times 1
+        Should-Invoke -CommandName ollama -Times 1 -Exactly
       }
       It 'handles All parameter' {
         Update-OllamaModel -All
 
-        Should-Invoke -CommandName ollama -Times 2
+        Should-Invoke -CommandName ollama -Times 2 -Exactly
       }
     }
     Context 'SupportShouldProcess' {
@@ -176,7 +183,9 @@ codellama a8f8b622 3.8GB 3 days ago
             [string]
             $Command
           )
-          if ($Command -eq 'pull') { throw 'Failed to pull' }
+          if ($Command -eq 'pull') {
+            throw 'Failed to pull'
+          }
           return [string]::Empty
         }
 
@@ -191,7 +200,9 @@ codellama a8f8b622 3.8GB 3 days ago
           [string]
           $Command
         )
-        if ($Command -eq 'run') { return 'Hello' }
+        if ($Command -eq 'run') {
+          return 'Hello'
+        }
         if ($Command -eq 'list') {
           return @'
 NAME      ID       SIZE  MODIFIED
@@ -213,7 +224,7 @@ codellama a8f8b622 3.8GB 3 days ago
         $result = Invoke-OllamaModel -Name 'llama2' -Prompt 'Hello'
 
         Should-Invoke -CommandName ollama -Times 1
-        $result | Should-BeString 'Hello'
+        $result | Should-BeString -Expected 'Hello'
       }
     }
     Context 'SupportShouldProcess' {
@@ -235,7 +246,9 @@ codellama a8f8b622 3.8GB 3 days ago
             [string]
             $Command
           )
-          if ($Command -eq 'run') { throw 'Failed to run' }
+          if ($Command -eq 'run') {
+            throw 'Failed to run'
+          }
           return [string]::Empty
         }
 
@@ -250,7 +263,9 @@ codellama a8f8b622 3.8GB 3 days ago
           [string]
           $Command
         )
-        if ($Command -eq 'stop') { return [string]::Empty }
+        if ($Command -eq 'stop') {
+          return [string]::Empty
+        }
         if ($Command -eq 'ps') {
           return @'
 NAME            ID       SIZE      MEMORY
@@ -315,7 +330,9 @@ codellama a8f8b622 3.8GB 3 days ago
             [string]
             $Command
           )
-          if ($Command -eq 'stop') { throw 'Failed to stop' }
+          if ($Command -eq 'stop') {
+            throw 'Failed to stop'
+          }
           return [string]::Empty
         }
 

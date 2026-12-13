@@ -5,7 +5,7 @@ using module .\..\Automation.Desktop.psd1
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\ExifTool.exe' -Value { $args }
   }
@@ -116,9 +116,9 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-ExifDate -Path 'C:\Photos\*.jpg'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'C:\Photos\IMG_0001.jpg'
-        $result[0].CreationTime | Should-Be ([datetime]'2025-01-02 03:04:05')
-        $result[0].LastWriteTime | Should-Be ([datetime]'2025-01-02 06:07:08')
+        $result[0].Path | Should-BeString -Expected 'C:\Photos\IMG_0001.jpg'
+        $result[0].CreationTime | Should-Be -Expected ([datetime]'2025-01-02 03:04:05')
+        $result[0].LastWriteTime | Should-Be -Expected ([datetime]'2025-01-02 06:07:08')
       }
       It 'returns Exif dates with Path property by LiteralPath' {
         Mock -CommandName ExifTool.exe -MockWith {
@@ -141,7 +141,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-ExifDate -LiteralPath 'C:\Photos\IMG_0001.jpg' -AsJson
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'C:\Photos\IMG_0001.jpg'
+        $result[0].Path | Should-BeString -Expected 'C:\Photos\IMG_0001.jpg'
       }
     }
     Context 'Other parameters' {
@@ -186,9 +186,9 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-ExifDate -LiteralPath $path
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString $path
-        $result[0].CreationTime | Should-Be ([datetime]'2025-01-02 03:04:05')
-        $result[0].LastWriteTime | Should-Be ([datetime]'2025-01-02 06:07:08')
+        $result[0].Path | Should-BeString -Expected $path
+        $result[0].CreationTime | Should-Be -Expected ([datetime]'2025-01-02 03:04:05')
+        $result[0].LastWriteTime | Should-Be -Expected ([datetime]'2025-01-02 06:07:08')
         Should-Invoke -CommandName ExifTool.exe -Times 0 -Exactly
       }
     }

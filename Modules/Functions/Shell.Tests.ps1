@@ -6,7 +6,7 @@ using namespace System.Collections.Generic
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\where.exe' -Value { $args }
     function Get-AppPathsKey {
@@ -108,19 +108,23 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-ItemDetail -Path 'C:\dir\file.txt' -Min 0 -Max 2
 
         $result | Should-BeCollection -Count 3
-        $result[0].Name | Should-BeString 'Name'
-        $result[0].Value | Should-BeString 'file.txt'
-        $result[1].Name | Should-BeString 'Type'
-        $result[1].Value | Should-BeString 'Text Document'
-        $result[2].Name | Should-BeString 'Size'
-        $result[2].Value | Should-BeString '1 KB'
+        $result[0].Name | Should-BeString -Expected 'Name'
+        $result[0].Value | Should-BeString -Expected 'file.txt'
+        $result[1].Name | Should-BeString -Expected 'Type'
+        $result[1].Value | Should-BeString -Expected 'Text Document'
+        $result[2].Name | Should-BeString -Expected 'Size'
+        $result[2].Value | Should-BeString -Expected '1 KB'
       }
       It 'returns item details with Name and Value properties by LiteralPath' {
         $result = Get-ItemDetail -LiteralPath 'C:\dir\file.txt' -Min 0 -Max 2
 
         $result | Should-BeCollection -Count 3
-        $result[0].Name | Should-BeString 'Name'
-        $result[0].Value | Should-BeString 'file.txt'
+        $result[0].Name | Should-BeString -Expected 'Name'
+        $result[0].Value | Should-BeString -Expected 'file.txt'
+        $result[1].Name | Should-BeString -Expected 'Type'
+        $result[1].Value | Should-BeString -Expected 'Text Document'
+        $result[2].Name | Should-BeString -Expected 'Size'
+        $result[2].Value | Should-BeString -Expected '1 KB'
       }
     }
     Context 'Other parameters' {
@@ -159,7 +163,7 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Find-Application -Name 'notepad.exe')
 
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-BeString 'C:\Windows\notepad.exe'
+        $result[0] | Should-BeString -Expected 'C:\Windows\notepad.exe'
         Should-Invoke -CommandName where.exe -Times 1 -Exactly
       }
       It 'returns applications found in ProgramData when PATH search fails' {
@@ -172,7 +176,7 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Find-Application -Name 'app.exe')
 
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-BeString 'C:\ProgramData\Example\app.exe'
+        $result[0] | Should-BeString -Expected 'C:\ProgramData\Example\app.exe'
         Should-Invoke -CommandName where.exe -Times 2 -Exactly
       }
       It 'returns applications found in Program Files when PATH and ProgramData searches fail' {
@@ -185,7 +189,7 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Find-Application -Name 'app.exe')
 
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-BeString 'C:\Program Files\Example\app.exe'
+        $result[0] | Should-BeString -Expected 'C:\Program Files\Example\app.exe'
         Should-Invoke -CommandName where.exe -Times 3 -Exactly
       }
       It 'returns applications found in Program Files (x86) when other searches fail' {
@@ -198,7 +202,7 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Find-Application -Name 'app.exe')
 
         $result | Should-BeCollection -Count 1
-        $result[0] | Should-BeString 'C:\Program Files (x86)\Example\app.exe'
+        $result[0] | Should-BeString -Expected 'C:\Program Files (x86)\Example\app.exe'
         Should-Invoke -CommandName where.exe -Times 4 -Exactly
       }
       It 'returns nothing without searching registered applications' {
@@ -222,8 +226,13 @@ InModuleScope 'Automation.Desktop' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
       Mock -CommandName Get-ChildItem -MockWith {
-        param ($Path)
-        switch -Exact ($Path) {
+        param (
+          [string]
+          $Path,
+          [string]
+          $LiteralPath
+        )
+        switch -Exact ($LiteralPath ?? $Path) {
           'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths' {
             return @(
               (Get-AppPathsKey -Name 'notepad.exe' -Path 'C:\Program Files\notepad.exe')
@@ -243,17 +252,17 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-Application -Scope Machine
 
         $result | Should-BeCollection -Count 2
-        $result.Name | Should-ContainCollection 'notepad.exe'
-        $result.Name | Should-ContainCollection 'calc.exe'
-        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $Path -like 'HKCU:\*' } -Times 0 -Exactly
+        $result.Name | Should-ContainCollection -Expected 'notepad.exe'
+        $result.Name | Should-ContainCollection -Expected 'calc.exe'
+        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $LiteralPath -like 'HKCU:\*' } -Times 0 -Exactly
       }
       It 'returns only user applications when Scope is User' {
         $result = Get-Application -Scope User
 
         $result | Should-BeCollection -Count 1
-        $result[0].Name | Should-BeString 'userapp.exe'
-        $result[0].Path | Should-BeString 'C:\Users\Test\userapp.exe'
-        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $Path -like 'HKLM:\*' } -Times 0 -Exactly
+        $result[0].Name | Should-BeString -Expected 'userapp.exe'
+        $result[0].Path | Should-BeString -Expected 'C:\Users\Test\userapp.exe'
+        Should-Invoke -CommandName Get-ChildItem -ParameterFilter { $LiteralPath -like 'HKLM:\*' } -Times 0 -Exactly
       }
       It 'throws when Scope is not supported' {
         { Get-Application -Scope All } | Should-Throw
@@ -274,8 +283,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-Application -Scope Machine -Name 'notepad.exe'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Name | Should-BeString 'notepad.exe'
-        $result[0].Path | Should-BeString 'C:\Program Files\notepad.exe'
+        $result[0].Name | Should-BeString -Expected 'notepad.exe'
+        $result[0].Path | Should-BeString -Expected 'C:\Program Files\notepad.exe'
       }
     }
     Context 'Output' {
@@ -283,10 +292,10 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-Application -Scope Machine
 
         $result | Should-BeCollection -Count 2
-        $result.Name | Should-ContainCollection 'notepad.exe'
-        $result.Name | Should-ContainCollection 'calc.exe'
-        $result.Path | Should-ContainCollection 'C:\Program Files\notepad.exe'
-        $result.Path | Should-ContainCollection 'C:\Program Files\calc.exe'
+        $result.Name | Should-ContainCollection -Expected 'notepad.exe'
+        $result.Name | Should-ContainCollection -Expected 'calc.exe'
+        $result.Path | Should-ContainCollection -Expected 'C:\Program Files\notepad.exe'
+        $result.Path | Should-ContainCollection -Expected 'C:\Program Files\calc.exe'
       }
     }
   }
@@ -331,7 +340,7 @@ InModuleScope 'Automation.Desktop' {
         Get-SpecialFolder | Should-BeCollection -Count 2
       }
       It 'returns the requested special folder path by Name' {
-        Get-SpecialFolder -Name 'Startup' | Should-BeString 'C:\Users\Test\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup'
+        Get-SpecialFolder -Name 'Startup' | Should-BeString -Expected 'C:\Users\Test\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup'
       }
     }
     Context 'Output' {
@@ -339,10 +348,10 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-SpecialFolder
 
         $result | Should-BeCollection -Count 2
-        $result.Name | Should-ContainCollection 'Startup'
-        $result.Name | Should-ContainCollection 'Common Startup'
-        $result.Path | Should-ContainCollection 'C:\Users\Test\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup'
-        $result.Path | Should-ContainCollection 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup'
+        $result.Name | Should-ContainCollection -Expected 'Startup'
+        $result.Name | Should-ContainCollection -Expected 'Common Startup'
+        $result.Path | Should-ContainCollection -Expected 'C:\Users\Test\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup'
+        $result.Path | Should-ContainCollection -Expected 'C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup'
       }
     }
   }
@@ -437,10 +446,10 @@ InModuleScope 'Automation.Desktop' {
         $result = @(Get-Startup)
 
         $result | Should-BeCollection -Count 4
-        $result | Where-Object { $_.Name -eq 'app' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection '"C:\Program Files\App\app.exe" -arg'
-        $result | Where-Object { $_.Name -eq 'script' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection 'C:\Common Startup\script.ps1'
-        $result | Where-Object { $_.Name -eq 'One' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection 'C:\App\one.exe'
-        $result | Where-Object { $_.Name -eq 'Two' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection 'C:\App\two.exe'
+        $result | Where-Object { $_.Name -eq 'app' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection -Expected '"C:\Program Files\App\app.exe" -arg'
+        $result | Where-Object { $_.Name -eq 'script' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection -Expected 'C:\Common Startup\script.ps1'
+        $result | Where-Object { $_.Name -eq 'One' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection -Expected 'C:\App\one.exe'
+        $result | Where-Object { $_.Name -eq 'Two' } | Select-Object -ExpandProperty CommandLine | Should-ContainCollection -Expected 'C:\App\two.exe'
       }
     }
   }
@@ -476,38 +485,38 @@ InModuleScope 'Automation.Desktop' {
         Move-ItemToRecycleBin -Path 'C:\dir\file.txt'
 
         $movedItems | Should-BeCollection -Count 1
-        $movedItems[0] | Should-BeString 'C:\dir\file.txt'
+        $movedItems[0] | Should-BeString -Expected 'C:\dir\file.txt'
       }
       It 'moves the item to recycle bin by Path with ValueFromPipeline' {
         'C:\dir\file.txt' | Move-ItemToRecycleBin
 
         $movedItems | Should-BeCollection -Count 1
-        $movedItems[0] | Should-BeString 'C:\dir\file.txt'
+        $movedItems[0] | Should-BeString -Expected 'C:\dir\file.txt'
       }
       It 'moves the item to recycle bin by Path with ValueFromPipelineByPropertyName' {
         [PSCustomObject]@{ Path = 'C:\dir\file.txt' } | Move-ItemToRecycleBin
 
         $movedItems | Should-BeCollection -Count 1
-        $movedItems[0] | Should-BeString 'C:\dir\file.txt'
+        $movedItems[0] | Should-BeString -Expected 'C:\dir\file.txt'
       }
       It 'moves the item to recycle bin by LiteralPath' {
         Move-ItemToRecycleBin -LiteralPath 'C:\dir\file.txt'
 
         $movedItems | Should-BeCollection -Count 1
-        $movedItems[0] | Should-BeString 'C:\dir\file.txt'
+        $movedItems[0] | Should-BeString -Expected 'C:\dir\file.txt'
       }
       It 'Moves the item to recycle bin by LiteralPath with ValueFromPipelineByPropertyName' {
         [PSCustomObject]@{ PSPath = 'C:\dir\file.txt' } | Move-ItemToRecycleBin
 
         $movedItems | Should-BeCollection -Count 1
-        $movedItems[0] | Should-BeString 'C:\dir\file.txt'
+        $movedItems[0] | Should-BeString -Expected 'C:\dir\file.txt'
       }
     }
     Context 'SupportsShouldProcess' {
       It 'does not move the item when WhatIf is supplied' {
         Move-ItemToRecycleBin -Path 'C:\dir\file.txt' -WhatIf | Out-Null
 
-        $movedItems.Count | Should-Be 0
+        $movedItems | Should-BeCollection -Count 0
       }
     }
     Context 'Other parameters' {
@@ -565,17 +574,17 @@ InModuleScope 'Automation.Desktop' {
       It 'returns the created shortcut with FullName property' {
         $result = New-Shortcut -Path 'C:\dir\shortcut.lnk' -TargetPath 'C:\Windows\notepad.exe'
 
-        $result.FullName | Should-BeString 'C:\dir\shortcut.lnk'
+        $result.FullName | Should-BeString -Expected 'C:\dir\shortcut.lnk'
       }
       It 'returns the created shortcut with FullName property by ValueFromPipeline' {
         $result = 'C:\dir\shortcut' | New-Shortcut -TargetPath 'C:\Windows\notepad.exe'
 
-        $result.FullName | Should-BeString 'C:\dir\shortcut.lnk'
+        $result.FullName | Should-BeString -Expected 'C:\dir\shortcut.lnk'
       }
       It 'returns the created shortcut with FullName property by ValueFromPipelineByPropertyName' {
         $result = [PSCustomObject]@{ Path = 'C:\dir\shortcut' } | New-Shortcut -TargetPath 'C:\Windows\notepad.exe'
 
-        $result.FullName | Should-BeString 'C:\dir\shortcut.lnk'
+        $result.FullName | Should-BeString -Expected 'C:\dir\shortcut.lnk'
       }
       It 'creates a shortcut for each pipeline path' {
         Mock -CommandName Get-Item -ParameterFilter { $Force -and $LiteralPath -like 'C:\dir\*.lnk' } -MockWith {
@@ -585,13 +594,13 @@ InModuleScope 'Automation.Desktop' {
         $result = @('C:\dir\first', 'C:\dir\second') | New-Shortcut -TargetPath 'C:\Windows\notepad.exe'
 
         $result | Should-BeCollection -Count 2
-        $result.FullName | Should-BeCollection @('C:\dir\first.lnk', 'C:\dir\second.lnk')
+        $result.FullName | Should-BeCollection -Expected @('C:\dir\first.lnk', 'C:\dir\second.lnk')
         Should-Invoke -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -Times 2 -Exactly
       }
       It 'does not create shortcuts for pipeline paths when WhatIf is specified' {
         $result = @('C:\dir\first', 'C:\dir\second') | New-Shortcut -TargetPath 'C:\Windows\notepad.exe' -Force -WhatIf
 
-        @($result).Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
         Should-Invoke -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -Times 0 -Exactly
       }
     }
@@ -634,8 +643,8 @@ InModuleScope 'Automation.Desktop' {
 
         New-Shortcut -Path 'C:\dir\shortcut' -TargetPath 'C:\Windows\notepad.exe' -HotKey 'F5' -WindowStyle Maximum
 
-        $mockShortcut.HotKey | Should-BeString 'Ctrl+Alt+F5'
-        $mockShortcut.WindowStyle | Should-Be 3
+        $mockShortcut.HotKey | Should-BeString -Expected 'Ctrl+Alt+F5'
+        $mockShortcut.WindowStyle | Should-Be -Expected 3
       }
       It 'overwrites existing shortcut when Force is specified' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
@@ -679,13 +688,13 @@ InModuleScope 'Automation.Desktop' {
         $result = @('C:\dir\first', 'C:\dir\second') | New-UrlShortcut -TargetPath 'https://example.com'
 
         $result | Should-BeCollection -Count 2
-        $result.FullName | Should-BeCollection @('C:\dir\first.url', 'C:\dir\second.url')
+        $result.FullName | Should-BeCollection -Expected @('C:\dir\first.url', 'C:\dir\second.url')
         Should-Invoke -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -Times 2 -Exactly
       }
       It 'does not create URL shortcuts for pipeline paths when WhatIf is specified' {
         $result = @('C:\dir\first', 'C:\dir\second') | New-UrlShortcut -TargetPath 'https://example.com' -Force -WhatIf
 
-        @($result).Count | Should -Be 0
+        $result | Should-BeCollection -Count 0
         Should-Invoke -CommandName New-Object -ParameterFilter { $ComObject -eq 'WScript.Shell' } -Times 0 -Exactly
       }
     }
@@ -747,7 +756,7 @@ InModuleScope 'Automation.Desktop' {
         }
         $result = Get-Shortcut -Path 'C:\dir\shortcut.lnk'
 
-        $result.FullName | Should-BeString 'C:\dir\shortcut.lnk'
+        $result.FullName | Should-BeString -Expected 'C:\dir\shortcut.lnk'
       }
       It 'returns the shortcut object with FullName property by LiteralPath' {
         Mock -CommandName Get-Item -ParameterFilter { $LiteralPath -eq 'C:\dir\shortcut.lnk' -and $Force -eq $true } -MockWith {
@@ -756,7 +765,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-Shortcut -LiteralPath 'C:\dir\shortcut.lnk'
 
-        $result.FullName | Should-BeString 'C:\dir\shortcut.lnk'
+        $result.FullName | Should-BeString -Expected 'C:\dir\shortcut.lnk'
       }
     }
     Context 'Other parameters' {

@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Core
+<#
 .SYNOPSIS
   Installs the modules into the current user's module folder.
 
@@ -11,9 +12,6 @@
 #>
 [CmdletBinding()]
 param ()
-if ($PSEdition -ne 'Core') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 

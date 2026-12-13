@@ -4,7 +4,7 @@ external help file: Automation.Desktop-Help.xml
 HelpUri: ''
 Locale: ja-JP
 Module Name: Automation.Desktop
-ms.date: 12/12/2026
+ms.date: 01/01/2027
 PlatyPS schema version: 2024-05-01
 title: Compare-Csv
 ---

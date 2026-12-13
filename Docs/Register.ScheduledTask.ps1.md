@@ -35,6 +35,10 @@ Each task runs the matching Run.wsf with wscript.exe at logon and is stored in t
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

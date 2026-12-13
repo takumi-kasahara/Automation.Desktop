@@ -6,7 +6,7 @@ using namespace System.Diagnostics.CodeAnalysis
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\qpdf.exe' -Value { $args }
     Set-Item -LiteralPath 'Function:\fix-qdf.exe' -Value { $args }
@@ -257,12 +257,12 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-PdfPage -Path 'C:\docs\*.pdf'
 
-        $result | Should-HaveType ([Object[]])
-        $result.Count | Should-Be 2
-        $result[0].PageCount | Should-Be 12
-        $result[1].PageCount | Should-Be 12
-        $result[0].Item.FullName | Should-BeString 'C:\docs\manual1.pdf'
-        $result[1].Item.FullName | Should-BeString 'C:\docs\manual2.pdf'
+        $result | Should-HaveType -Expected [Object[]]
+        $result | Should-BeCollection -Count 2
+        $result[0].PageCount | Should-Be -Expected 12
+        $result[1].PageCount | Should-Be -Expected 12
+        $result[0].Item.FullName | Should-BeString -Expected 'C:\docs\manual1.pdf'
+        $result[1].Item.FullName | Should-BeString -Expected 'C:\docs\manual2.pdf'
       }
       It 'returns page count with Item property by LiteralPath' {
         Mock -CommandName qpdf.exe -ParameterFilter { $args -contains '--show-npages' } -MockWith {
@@ -272,9 +272,9 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-PdfPage -LiteralPath 'C:\docs\manual.pdf'
 
-        $result | Should-HaveType ([PSCustomObject])
-        $result.PageCount | Should-Be 34
-        $result.Item.FullName | Should-BeString 'C:\docs\manual.pdf'
+        $result | Should-HaveType -Expected [PSCustomObject]
+        $result.PageCount | Should-Be -Expected 34
+        $result.Item.FullName | Should-BeString -Expected 'C:\docs\manual.pdf'
       }
     }
     Context 'Other parameters' {

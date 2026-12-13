@@ -34,6 +34,10 @@ This script updates WSL to the latest pre-release version, executes distribution
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters
