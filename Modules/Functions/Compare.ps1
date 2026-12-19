@@ -138,8 +138,9 @@ function Get-SimilarHashMatch {
 
     $targetPairs = @(foreach ($sourceRow in @($SourceGroup.Rows)) {
         foreach ($targetRow in @($targetGroup.Rows)) {
-          $distance = [StringMetrics.Levenshtein]::Distance(($sourceRow | ConvertTo-Json -Compress -Depth 100), ($targetRow | ConvertTo-Json -Compress -Depth 100))
-          $similarity = [StringMetrics.Levenshtein]::Similarity(($sourceRow | ConvertTo-Json -Compress -Depth 100), ($targetRow | ConvertTo-Json -Compress -Depth 100))
+          $metric = [StringMetric.Edit]::new()
+          $distance = $metric.Distance(($sourceRow | ConvertTo-Json -Compress -Depth 100), ($targetRow | ConvertTo-Json -Compress -Depth 100))
+          $similarity = $metric.Similarity(($sourceRow | ConvertTo-Json -Compress -Depth 100), ($targetRow | ConvertTo-Json -Compress -Depth 100))
           $columns = Get-CsvDifferenceColumn -ReferenceRow $sourceRow -DifferenceRow $targetRow
           $candidate = [CompareCsvSimilarityCandidate]::new()
           $candidate.Path = $TargetGroups[$targetHash].Path
