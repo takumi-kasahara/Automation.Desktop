@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.IO
 using namespace System.IO.Compression
@@ -8,7 +9,7 @@ using namespace System.Text
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     function New-TestWave {
       <#
@@ -109,13 +110,13 @@ InModuleScope 'Automation.Desktop' {
   Describe 'ConvertTo-VoicevoxText' {
     Context 'Output' {
       It 'replaces the ruby annotation with the reading' {
-        ConvertTo-VoicevoxText -Text '{漢字|かんじ}[memo]です' | Should-BeString 'かんじです'
+        ConvertTo-VoicevoxText -Text '{漢字|かんじ}[memo]です' | Should-BeString -Expected 'かんじです'
       }
       It 'replaces the full-width ruby annotation with the reading' {
-        ConvertTo-VoicevoxText -Text '｛漢字｜かんじ｝［memo］です' | Should-BeString 'かんじです'
+        ConvertTo-VoicevoxText -Text '｛漢字｜かんじ｝［memo］です' | Should-BeString -Expected 'かんじです'
       }
       It 'keeps text that contains no annotation' {
-        ConvertTo-VoicevoxText -Text 'こんにちは' | Should-BeString 'こんにちは'
+        ConvertTo-VoicevoxText -Text 'こんにちは' | Should-BeString -Expected 'こんにちは'
       }
       It 'returns an empty string for an empty input' {
         ConvertTo-VoicevoxText -Text ([string]::Empty) | Should-BeEmptyString
@@ -127,9 +128,8 @@ InModuleScope 'Automation.Desktop' {
       It 'reads the format and data chunks' {
         $result = Get-VoicevoxWaveChunk -Bytes $wave
 
-        $result.Format.Length | Should-Be 16
-        [Convert]::ToBase64String($result.Data) |
-        Should-BeString ([Convert]::ToBase64String([byte[]] $wave[44..($wave.Length - 1)]))
+        $result.Format.Length | Should-Be -Expected 16
+        [Convert]::ToBase64String($result.Data) | Should-BeString -Expected ([Convert]::ToBase64String([byte[]] $wave[44..($wave.Length - 1)]))
       }
     }
     Context 'Edge cases' {
@@ -158,11 +158,10 @@ InModuleScope 'Automation.Desktop' {
       It 'joins the WAV data into a single WAV stream' {
         $result = Join-VoicevoxWave -Wave @($wave, $wave)
 
-        $result.GetType().Name | Should-BeString 'Byte[]'
+        $result.GetType().Name | Should-BeString -Expected 'Byte[]'
         $chunk = Get-VoicevoxWaveChunk -Bytes $result
-        [Convert]::ToBase64String($chunk.Format) |
-        Should-BeString ([Convert]::ToBase64String([byte[]] $wave[20..35]))
-        $chunk.Data.Length | Should-Be (($wave.Length - 44) * 2)
+        [Convert]::ToBase64String($chunk.Format) | Should-BeString -Expected ([Convert]::ToBase64String([byte[]] $wave[20..35]))
+        $chunk.Data.Length | Should-Be -Expected (($wave.Length - 44) * 2)
       }
     }
     Context 'Edge cases' {
@@ -177,7 +176,7 @@ InModuleScope 'Automation.Desktop' {
         $path = $TestDrive | Join-Path -ChildPath 'source.txt'
         [File]::WriteAllText($path, "  first  `r`n`r`n  second  `r`n", [UTF8Encoding]::new($false))
 
-        Get-VoicevoxSourceLine -LiteralPath $path | Should-BeCollection @('first', 'second')
+        Get-VoicevoxSourceLine -LiteralPath $path | Should-BeCollection -Expected @('first', 'second')
       }
       It 'returns the speaker note text of a presentation' {
         $path = $TestDrive | Join-Path -ChildPath 'deck.pptx'
@@ -191,7 +190,7 @@ InModuleScope 'Automation.Desktop' {
           }
         }
 
-        Get-VoicevoxSourceLine -LiteralPath $path | Should-BeCollection @('note 1', 'note 2')
+        Get-VoicevoxSourceLine -LiteralPath $path | Should-BeCollection -Expected @('note 1', 'note 2')
         Should-Invoke -CommandName Get-PresentationSpeakerNote -Times 1 -Exactly -ParameterFilter {
           $LiteralPath -eq $path -and $Force
         }
@@ -219,10 +218,10 @@ InModuleScope 'Automation.Desktop' {
   Describe 'ConvertTo-VoicevoxSequencePath' {
     Context 'Output' {
       It 'replaces the zero-padded placeholder with the index' {
-        ConvertTo-VoicevoxSequencePath -Template 'line_%03d.wav' -Index 7 | Should-BeString 'line_007.wav'
+        ConvertTo-VoicevoxSequencePath -Template 'line_%03d.wav' -Index 7 | Should-BeString -Expected 'line_007.wav'
       }
       It 'pads the index with spaces when the zero flag is omitted' {
-        ConvertTo-VoicevoxSequencePath -Template 'line_%3d.wav' -Index 7 | Should-BeString 'line_  7.wav'
+        ConvertTo-VoicevoxSequencePath -Template 'line_%3d.wav' -Index 7 | Should-BeString -Expected 'line_  7.wav'
       }
     }
   }
@@ -234,7 +233,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-VoicevoxSplitPath -Destination $directory -SourcePath 'deck.pptx' -Count 2
 
-        $result | Should-BeCollection @(
+        $result | Should-BeCollection -Expected @(
           ($directory | Join-Path -ChildPath 'deck' | Join-Path -ChildPath '1.wav')
           ($directory | Join-Path -ChildPath 'deck' | Join-Path -ChildPath '2.wav')
         )
@@ -242,7 +241,7 @@ InModuleScope 'Automation.Desktop' {
       It 'expands a sequence template' {
         $result = Get-VoicevoxSplitPath -Destination 'line_%03d.wav' -SourcePath 'deck.pptx' -Count 2
 
-        $result | Should-BeCollection @('line_001.wav', 'line_002.wav')
+        $result | Should-BeCollection -Expected @('line_001.wav', 'line_002.wav')
       }
     }
   }
@@ -256,8 +255,8 @@ InModuleScope 'Automation.Desktop' {
       It 'adds the default pre- and post-phoneme lengths' {
         $result = New-VoicevoxAudioQuery -Url 'http://localhost:50021' -Text 'こんにちは' -Speaker 1
 
-        $result.prePhonemeLength | Should-Be 0.25
-        $result.postPhonemeLength | Should-Be 0.25
+        $result.prePhonemeLength | Should-Be -Expected 0.25
+        $result.postPhonemeLength | Should-Be -Expected 0.25
       }
     }
     Context 'Other parameters' {
@@ -301,10 +300,10 @@ InModuleScope 'Automation.Desktop' {
           [PSCustomObject]@{ text = 'b' }
         ) -Speaker 1
 
-        $result.GetType().Name | Should-BeString 'Byte[][]'
-        $result.Count | Should-Be 2
-        [Convert]::ToBase64String($result[0]) | Should-BeString ([Convert]::ToBase64String($wave))
-        [Convert]::ToBase64String($result[1]) | Should-BeString ([Convert]::ToBase64String($wave))
+        $result.GetType().Name | Should-BeString -Expected 'Byte[][]'
+        $result | Should-BeCollection -Count 2
+        [Convert]::ToBase64String($result[0]) | Should-BeString -Expected ([Convert]::ToBase64String($wave))
+        [Convert]::ToBase64String($result[1]) | Should-BeString -Expected ([Convert]::ToBase64String($wave))
       }
       It 'posts the queries as a JSON array with the speaker' {
         Get-VoicevoxSynthesis -Url 'http://localhost:50021' -Query @(
@@ -352,7 +351,7 @@ InModuleScope 'Automation.Desktop' {
       It 'returns the speaker id that is read from the host' {
         Mock -CommandName Read-Host -MockWith { '2' }
 
-        Select-VoicevoxSpeaker -Url 'http://localhost:50021' | Should-Be 2
+        Select-VoicevoxSpeaker -Url 'http://localhost:50021' | Should-Be -Expected 2
       }
       It 'repeats the prompt until a valid integer is entered' {
         $answers = [Collections.Generic.Queue[string]]::new()
@@ -360,7 +359,7 @@ InModuleScope 'Automation.Desktop' {
         $answers.Enqueue('1')
         Mock -CommandName Read-Host -MockWith { $answers.Dequeue() }
 
-        Select-VoicevoxSpeaker -Url 'http://localhost:50021' | Should-Be 1
+        Select-VoicevoxSpeaker -Url 'http://localhost:50021' | Should-Be -Expected 1
         Should-Invoke -CommandName Read-Host -Times 2 -Exactly
       }
     }
@@ -398,8 +397,8 @@ InModuleScope 'Automation.Desktop' {
       It 'gets one object for each speaker style from the default URL' {
         $result = @(Get-VoicevoxSpeaker)
 
-        $result.Count | Should-Be 3
-        $result.Id | Should-BeCollection @(1, 2, 3)
+        $result | Should-BeCollection -Count 3
+        $result.Id | Should-BeCollection -Expected @(1, 2, 3)
         Should-Invoke -CommandName Invoke-RestMethod -Times 1 -Exactly -ParameterFilter {
           $Uri -eq 'http://localhost:50021/speakers'
         }
@@ -409,10 +408,10 @@ InModuleScope 'Automation.Desktop' {
       It 'returns speaker style objects' {
         $result = @(Get-VoicevoxSpeaker)
 
-        $result[0].GetType().Name | Should-BeString 'VoicevoxSpeaker'
-        $result[0].PSObject.Properties.Name | Should-BeCollection @('Id', 'Speaker', 'Style')
-        $result[0].Speaker | Should-BeString 'Speaker A'
-        $result[0].Style | Should-BeString 'Normal'
+        $result[0].GetType().Name | Should-BeString -Expected 'VoicevoxSpeaker'
+        $result[0].PSObject.Properties.Name | Should-BeCollection -Expected @('Id', 'Speaker', 'Style')
+        $result[0].Speaker | Should-BeString -Expected 'Speaker A'
+        $result[0].Style | Should-BeString -Expected 'Normal'
       }
     }
     Context 'Other parameters' {
@@ -471,18 +470,18 @@ InModuleScope 'Automation.Desktop' {
       It 'creates a single WAV file by LiteralPath' {
         $result = ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1
 
-        $result | Should-HaveType ([FileInfo])
-        $result.FullName | Should-BeString ($outputDirectory | Join-Path -ChildPath 'script.wav')
+        $result | Should-HaveType -Expected [System.IO.FileInfo]
+        $result.FullName | Should-BeString -Expected ($outputDirectory | Join-Path -ChildPath 'script.wav')
       }
       It 'creates a single WAV file by Path' {
         $result = ConvertTo-VoicevoxAudio -Path $inputFile -Destination $outputDirectory -Speaker 1
 
-        $result.FullName | Should-BeString ($outputDirectory | Join-Path -ChildPath 'script.wav')
+        $result.FullName | Should-BeString -Expected ($outputDirectory | Join-Path -ChildPath 'script.wav')
       }
       It 'accepts the source path from the pipeline' {
         $result = $inputFile | ConvertTo-VoicevoxAudio -Destination $outputDirectory -Speaker 1
 
-        $result.FullName | Should-BeString ($outputDirectory | Join-Path -ChildPath 'script.wav')
+        $result.FullName | Should-BeString -Expected ($outputDirectory | Join-Path -ChildPath 'script.wav')
       }
       It 'creates one WAV file per source file for wildcard input' {
         $secondFile = $directory | Join-Path -ChildPath 'second.txt'
@@ -490,8 +489,8 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(ConvertTo-VoicevoxAudio -Path ($directory | Join-Path -ChildPath '*.txt') -Destination $outputDirectory -Speaker 1)
 
-        $result.Count | Should-Be 2
-        @($result.Name) | Should-ContainCollection @('script.wav', 'second.wav')
+        $result | Should-BeCollection -Count 2
+        @($result.Name) | Should-ContainCollection -Expected @('script.wav', 'second.wav')
       }
       It 'treats wildcard characters in LiteralPath literally' {
         $literalFile = $directory | Join-Path -ChildPath '[script].txt'
@@ -499,7 +498,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = ConvertTo-VoicevoxAudio -LiteralPath $literalFile -Destination $outputDirectory -Speaker 1
 
-        $result.FullName | Should-BeString ($outputDirectory | Join-Path -ChildPath '[script].wav')
+        $result.FullName | Should-BeString -Expected ($outputDirectory | Join-Path -ChildPath '[script].wav')
       }
     }
     Context 'Output' {
@@ -507,8 +506,8 @@ InModuleScope 'Automation.Desktop' {
         $result = ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1
 
         $bytes = [File]::ReadAllBytes($result.FullName)
-        [Encoding]::ASCII.GetString($bytes, 0, 4) | Should-BeString 'RIFF'
-        (Get-VoicevoxWaveChunk -Bytes $bytes).Data.Length | Should-Be 144
+        [Encoding]::ASCII.GetString($bytes, 0, 4) | Should-BeString -Expected 'RIFF'
+        (Get-VoicevoxWaveChunk -Bytes $bytes).Data.Length | Should-Be -Expected 144
       }
       It 'creates one audio query for each sentence' {
         ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 | Out-Null
@@ -541,7 +540,7 @@ InModuleScope 'Automation.Desktop' {
         $result = @(ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 -Split)
 
         $splitDirectory = $outputDirectory | Join-Path -ChildPath 'script'
-        $result.FullName | Should-BeCollection @(
+        $result.FullName | Should-BeCollection -Expected @(
           ($splitDirectory | Join-Path -ChildPath '1.wav')
           ($splitDirectory | Join-Path -ChildPath '2.wav')
           ($splitDirectory | Join-Path -ChildPath '3.wav')
@@ -552,7 +551,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = @(ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $destination -Speaker 1 -Split)
 
-        $result.Name | Should-BeCollection @('line_001.wav', 'line_002.wav', 'line_003.wav')
+        $result.Name | Should-BeCollection -Expected @('line_001.wav', 'line_002.wav', 'line_003.wav')
       }
       It 'overwrites an existing file when Force is specified' {
         $outputFile = $outputDirectory | Join-Path -ChildPath 'script.wav'
@@ -560,7 +559,7 @@ InModuleScope 'Automation.Desktop' {
 
         ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 -Force | Out-Null
 
-        (Get-Item -LiteralPath $outputFile).Length | Should-BeGreaterThan 3
+        (Get-Item -LiteralPath $outputFile).Length | Should-BeGreaterThan -Expected 3
       }
       It 'passes the specified URL to the API calls' {
         ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 -Url 'http://localhost:50022' | Out-Null
@@ -605,7 +604,7 @@ InModuleScope 'Automation.Desktop' {
 
         $null = ConvertTo-VoicevoxAudio -LiteralPath $path -Destination $outputDirectory -Speaker 1 -WarningVariable warnings -WarningAction SilentlyContinue
 
-        $warnings.Count | Should-BeGreaterThan 0
+        $warnings.Count | Should-BeGreaterThan -Expected 0
         @(Get-ChildItem -Path $outputDirectory -File -Filter '*.wav') | Should-BeCollection -Count 0
       }
       It 'warns and skips an existing file when Force is omitted' {
@@ -614,8 +613,8 @@ InModuleScope 'Automation.Desktop' {
 
         $null = ConvertTo-VoicevoxAudio -LiteralPath $inputFile -Destination $outputDirectory -Speaker 1 -WarningVariable warnings -WarningAction SilentlyContinue
 
-        $warnings.Count | Should-BeGreaterThan 0
-        (Get-Item -LiteralPath $outputFile).Length | Should-Be 3
+        $warnings.Count | Should-BeGreaterThan -Expected 0
+        (Get-Item -LiteralPath $outputFile).Length | Should-Be -Expected 3
         Should-Invoke -CommandName Invoke-WebRequest -Times 0 -Exactly
       }
       It 'throws when multiple input files are matched without a destination directory' {

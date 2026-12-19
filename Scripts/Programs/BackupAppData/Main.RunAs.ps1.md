@@ -34,6 +34,10 @@ This script backs up external USB drives to a local backup directory.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

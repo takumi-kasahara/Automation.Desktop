@@ -35,6 +35,10 @@ It exports current environment variables to temporary registry files for backup.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

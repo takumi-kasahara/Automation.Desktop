@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -RunAsAdministrator
+<#
 .SYNOPSIS
   Updates WSL distributions and optimizes virtual hard disks.
 

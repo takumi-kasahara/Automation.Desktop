@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Diagnostics.CodeAnalysis
 using namespace System.Management.Automation
 
@@ -7,7 +8,7 @@ using namespace System.Management.Automation
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     function New-TestPackage {
       [CmdletBinding()]
@@ -73,7 +74,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-OpenXmlPackageProperty -Path $path
 
-        $result.Title | Should-BeString $title
+        $result.Title | Should-BeString -Expected $title
       }
       It 'reads properties by Path with wildcard' {
         $paths = @(
@@ -85,35 +86,35 @@ InModuleScope 'Automation.Desktop' {
         $results = @(Get-OpenXmlPackageProperty -Path ($directory | Join-Path -ChildPath '*.xlsx'))
 
         $results | Should-BeCollection -Count 2
-        $results.Path | Should-BeCollection $paths
+        $results.Path | Should-BeCollection -Expected $paths
       }
       It 'reads properties by Path with ValueFromPipeline' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         $result = $path | Get-OpenXmlPackageProperty
 
-        $result.Title | Should-BeString $title
+        $result.Title | Should-BeString -Expected $title
       }
       It 'reads properties by Path with ValueFromPipelineByPropertyName' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         $result = [PSCustomObject]@{ Path = $path } | Get-OpenXmlPackageProperty
 
-        $result.Title | Should-BeString $title
+        $result.Title | Should-BeString -Expected $title
       }
       It 'reads properties by LiteralPath' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.Title | Should-BeString $title
+        $result.Title | Should-BeString -Expected $title
       }
       It 'reads properties by LiteralPath with ValueFromPipelineByPropertyName' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         $result = [PSCustomObject]@{ PSPath = $path } | Get-OpenXmlPackageProperty
 
-        $result.Title | Should-BeString $title
+        $result.Title | Should-BeString -Expected $title
       }
     }
     Context 'Output' {
@@ -122,15 +123,15 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.GetType().Name | Should-BeString 'OpenXmlPackageProperty'
-        $result.Path | Should-BeString $path
+        $result.GetType().Name | Should-BeString -Expected 'OpenXmlPackageProperty'
+        $result.Path | Should-BeString -Expected $path
       }
       It 'returns Spreadsheet for a spreadsheet document' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.DocumentType.ToString() | Should-BeString 'Spreadsheet'
+        $result.DocumentType.ToString() | Should-BeString -Expected 'Spreadsheet'
       }
       It 'returns Presentation for a presentation document' {
         $path = $directory | Join-Path -ChildPath 'Presentation.pptx'
@@ -138,7 +139,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.DocumentType.ToString() | Should-BeString 'Presentation'
+        $result.DocumentType.ToString() | Should-BeString -Expected 'Presentation'
       }
       It 'returns Wordprocessing for a word processing document' {
         $path = $directory | Join-Path -ChildPath 'Document.docx'
@@ -146,7 +147,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.DocumentType.ToString() | Should-BeString 'Wordprocessing'
+        $result.DocumentType.ToString() | Should-BeString -Expected 'Wordprocessing'
       }
       It 'returns all package property values' {
         $lastPrinted = [datetime]::new(2024, 1, 2, 3, 4, 5, [DateTimeKind]::Utc)
@@ -176,9 +177,9 @@ InModuleScope 'Automation.Desktop' {
 
         foreach ($name in $properties.Keys) {
           if ($properties[$name] -is [datetime]) {
-            $result.$name.ToUniversalTime() | Should-Be $properties[$name]
+            $result.$name.ToUniversalTime() | Should-Be -Expected $properties[$name]
           } else {
-            $result.$name | Should-BeString $properties[$name]
+            $result.$name | Should-BeString -Expected $properties[$name]
           }
         }
       }
@@ -188,7 +189,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
         foreach ($name in 'Title', 'Subject', 'Creator', 'Keywords', 'Description', 'LastModifiedBy', 'Revision', 'Category', 'Identifier', 'ContentType', 'Language', 'Version', 'ContentStatus') {
-          $result.$name | Should-BeString ''
+          $result.$name | Should-BeEmptyString
         }
       }
       It 'returns null for unset date package properties' {
@@ -206,7 +207,7 @@ InModuleScope 'Automation.Desktop' {
 
         $null = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash | Should-BeString $hash
+        (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash | Should-BeString -Expected $hash
       }
     }
     Context 'Edge cases' {
@@ -216,8 +217,8 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
 
-        $result.Path | Should-BeString $path
-        $result.Title | Should-BeString $title
+        $result.Path | Should-BeString -Expected $path
+        $result.Title | Should-BeString -Expected $title
       }
       It 'throws when the document extension is not supported' {
         $path = $directory | Join-Path -ChildPath 'Document.txt'
@@ -246,7 +247,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -Path $path -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes a property by Path with wildcard' {
         $paths = @(
@@ -257,35 +258,35 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -Path ($directory | Join-Path -ChildPath '*.xlsx') -Name Category -Value 'Archive'
 
-        (Get-OpenXmlPackageProperty -Path ($directory | Join-Path -ChildPath '*.xlsx')).Category | Should-BeCollection @('Archive', 'Archive')
+        (Get-OpenXmlPackageProperty -Path ($directory | Join-Path -ChildPath '*.xlsx')).Category | Should-BeCollection -Expected @('Archive', 'Archive')
       }
       It 'writes a property by Path with ValueFromPipeline' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         $path | Set-OpenXmlPackageProperty -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes a property by Path with ValueFromPipelineByPropertyName' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         [PSCustomObject]@{ Path = $path } | Set-OpenXmlPackageProperty -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes a property by LiteralPath' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes a property by LiteralPath with ValueFromPipelineByPropertyName' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         [PSCustomObject]@{ PSPath = $path } | Set-OpenXmlPackageProperty -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes several properties by Path with InputObject' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
@@ -293,9 +294,9 @@ InModuleScope 'Automation.Desktop' {
         Set-OpenXmlPackageProperty -Path $path -InputObject ([PSCustomObject]@{ Title = $title; Creator = 'Automation'; Revision = 3 })
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
-        $result.Title | Should-BeString $title
-        $result.Creator | Should-BeString 'Automation'
-        $result.Revision | Should-BeString '3'
+        $result.Title | Should-BeString -Expected $title
+        $result.Creator | Should-BeString -Expected 'Automation'
+        $result.Revision | Should-BeString -Expected '3'
       }
       It 'writes several properties by LiteralPath with a dictionary InputObject' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
@@ -303,8 +304,8 @@ InModuleScope 'Automation.Desktop' {
         Set-OpenXmlPackageProperty -LiteralPath $path -InputObject @{ Subject = 'Subject'; Keywords = 'report;quarterly' }
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
-        $result.Subject | Should-BeString 'Subject'
-        $result.Keywords | Should-BeString 'report;quarterly'
+        $result.Subject | Should-BeString -Expected 'Subject'
+        $result.Keywords | Should-BeString -Expected 'report;quarterly'
       }
       It 'writes properties from the output of Get-OpenXmlPackageProperty' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
@@ -313,8 +314,8 @@ InModuleScope 'Automation.Desktop' {
         Set-OpenXmlPackageProperty -InputObject @{ Category = 'Archived' }
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
-        $result.Title | Should-BeString $title
-        $result.Category | Should-BeString 'Archived'
+        $result.Title | Should-BeString -Expected $title
+        $result.Category | Should-BeString -Expected 'Archived'
       }
     }
     Context 'Output' {
@@ -330,9 +331,9 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title -PassThru
 
-        $result.GetType().Name | Should-BeString 'OpenXmlPackageProperty'
-        $result.Path | Should-BeString $path
-        $result.Title | Should-BeString $title
+        $result.GetType().Name | Should-BeString -Expected 'OpenXmlPackageProperty'
+        $result.Path | Should-BeString -Expected $path
+        $result.Title | Should-BeString -Expected $title
       }
       It 'returns each document updated by a wildcard with PassThru' {
         $paths = @(
@@ -344,7 +345,7 @@ InModuleScope 'Automation.Desktop' {
         $results = @(Set-OpenXmlPackageProperty -Path ($directory | Join-Path -ChildPath '*.xlsx') -Name Category -Value 'Archive' -PassThru)
 
         $results | Should-BeCollection -Count 2
-        $results.Category | Should-BeCollection @('Archive', 'Archive')
+        $results.Category | Should-BeCollection -Expected @('Archive', 'Archive')
       }
       It 'writes to a presentation document' {
         $path = $directory | Join-Path -ChildPath 'Presentation.pptx'
@@ -352,7 +353,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'writes to a word processing document' {
         $path = $directory | Join-Path -ChildPath 'Document.docx'
@@ -360,7 +361,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
     }
     Context 'Property values' {
@@ -369,14 +370,14 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name 'title' -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'converts the value to the property type' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Revision -Value 42
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Revision | Should-BeString '42'
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Revision | Should-BeString -Expected '42'
       }
       It 'converts date values to UTC' {
         $local = [datetime]::new(2024, 5, 6, 7, 8, 9, [DateTimeKind]::Local)
@@ -385,28 +386,28 @@ InModuleScope 'Automation.Desktop' {
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Created -Value $local
 
         $result = Get-OpenXmlPackageProperty -LiteralPath $path
-        $result.Created.ToUniversalTime() | Should-Be $local.ToUniversalTime()
+        $result.Created.ToUniversalTime() | Should-Be -Expected $local.ToUniversalTime()
       }
       It 'clears a property with an empty string' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value ([string]::Empty)
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString ''
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeEmptyString
       }
       It 'clears a property with a null value' {
         New-TestPackage -Path $path -DocumentType Spreadsheet -Property @{ Title = $title } | Out-Null
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $null
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString ''
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeEmptyString
       }
       It 'ignores input object properties that are not package properties' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
 
         Set-OpenXmlPackageProperty -LiteralPath $path -InputObject ([PSCustomObject]@{ Title = $title; Path = 'ignore'; DocumentType = 'ignore'; Unknown = 'ignore' })
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
     }
     Context 'Other parameters' {
@@ -415,7 +416,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value 'Changed' -WhatIf 6>$null
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
     }
     Context 'Edge cases' {
@@ -425,7 +426,7 @@ InModuleScope 'Automation.Desktop' {
 
         Set-OpenXmlPackageProperty -LiteralPath $path -Name Title -Value $title
 
-        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString $title
+        (Get-OpenXmlPackageProperty -LiteralPath $path).Title | Should-BeString -Expected $title
       }
       It 'throws when the property name is unknown' {
         New-TestPackage -Path $path -DocumentType Spreadsheet | Out-Null
@@ -539,7 +540,7 @@ InModuleScope 'Automation.Desktop' {
         $results = @(& $FunctionName -Path ($directory | Join-Path -ChildPath '*'))
 
         $results | Should-BeCollection -Count 1
-        $results[0] | Should-HaveType ([bool])
+        $results[0] | Should-HaveType -Expected [bool]
         $results[0] | Should-BeTrue
       }
     }

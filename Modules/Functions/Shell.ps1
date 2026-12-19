@@ -93,7 +93,7 @@ function Get-ItemDetail {
     )
     $items |
     ForEach-Object {
-      $resolved = (Resolve-Path -LiteralPath $_).Path
+      $resolved = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($_)
       $folder = $shell.Namespace(([WildcardPattern]::Escape($resolved) | Split-Path -Parent))
       $file = $folder.ParseName(([WildcardPattern]::Escape($resolved) | Split-Path -Leaf))
 
@@ -207,7 +207,7 @@ function Get-Application {
     $parameter = [Parameter]::new()
     $attributeCollection = [Collection[Attribute]]::new()
     $attributeCollection.Add($parameter)
-    $names = @($rootKeys | Get-ChildItem | ForEach-Object { $_.PSChildName })
+    $names = @(Get-ChildItem -LiteralPath $rootKeys | ForEach-Object { $_.PSChildName })
     if ($names.Count -gt 0) {
       $attributeCollection.Add([ValidateSet]::new([string[]]$names))
     }
@@ -226,8 +226,7 @@ function Get-Application {
         'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths'
       }
     }
-    $applications = @($rootKey) |
-    Get-ChildItem |
+    $applications = Get-ChildItem -LiteralPath $rootKey |
     ForEach-Object { $_ } -PipelineVariable regKey |
     ForEach-Object {
       try {

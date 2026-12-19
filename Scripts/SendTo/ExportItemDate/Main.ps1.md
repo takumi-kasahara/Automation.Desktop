@@ -34,6 +34,10 @@ This script exports item dates from the specified paths to a backup location.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### -LiteralPath

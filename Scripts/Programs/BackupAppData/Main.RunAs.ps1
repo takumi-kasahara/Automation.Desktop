@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -RunAsAdministrator
+<#
 .SYNOPSIS
   Backs up external drives to a designated backup location.
 
@@ -105,10 +106,9 @@ $config = $target | Join-Path -ChildPath '.config'
 # ipconfig
 $root = $config | Join-Path -ChildPath 'ipconfig'
 if (Test-Path -LiteralPath $root) {
-  "$root\*" | Remove-Item
-} else {
-  New-Item -Path $root -ItemType Directory | Out-Null
+  Remove-Item -LiteralPath $root -Recurse -Force
 }
+New-Item -Path $root -ItemType Directory -Force | Out-Null
 ipconfig.exe /all |
 Out-File -LiteralPath ($root | Join-Path -ChildPath 'ipconfig.txt')
 
@@ -117,10 +117,9 @@ Out-File -LiteralPath ($root | Join-Path -ChildPath 'ipconfig.txt')
 # netsh.exe wlan add profile filename="<filename>"
 $root = $config | Join-Path -ChildPath 'wlan'
 if (Test-Path -LiteralPath $root) {
-  "$root\*" | Remove-Item
-} else {
-  New-Item -Path $root -ItemType Directory | Out-Null
+  Remove-Item -LiteralPath $root -Recurse -Force
 }
+New-Item -Path $root -ItemType Directory -Force | Out-Null
 netsh.exe wlan export profile key=clear folder="$root"
 
 # https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-advfirewall
@@ -128,10 +127,9 @@ netsh.exe wlan export profile key=clear folder="$root"
 # netsh.exe advfirewall import "<path>"
 $root = $config | Join-Path -ChildPath 'firewall'
 if (Test-Path -LiteralPath $root) {
-  "$root\*" | Remove-Item
-} else {
-  New-Item -Path $root -ItemType Directory | Out-Null
+  Remove-Item -LiteralPath $root -Recurse -Force
 }
+New-Item -Path $root -ItemType Directory -Force | Out-Null
 netsh.exe advfirewall export "$($config | Join-Path -ChildPath 'firewall.wfw')"
 
 # https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options
@@ -139,10 +137,9 @@ netsh.exe advfirewall export "$($config | Join-Path -ChildPath 'firewall.wfw')"
 # powercfg.exe /import "<path>" "<guid>"
 $root = $config | Join-Path -ChildPath 'powercfg'
 if (Test-Path -LiteralPath $root) {
-  "$root\*" | Remove-Item
-} else {
-  New-Item -Path $root -ItemType Directory | Out-Null
+  Remove-Item -LiteralPath $root -Recurse -Force
 }
+New-Item -Path $root -ItemType Directory -Force | Out-Null
 powercfg.exe /QUERY |
 Out-File -LiteralPath ($root | Join-Path -ChildPath 'powercfg.txt')
 $guid = @((powercfg.exe /GETACTIVESCHEME) -split '\s+')[3]
@@ -155,10 +152,9 @@ powercfg.exe /BATTERYREPORT /OUTPUT $($root | Join-Path -ChildPath 'batteryrepor
 # schtasks.exe /create /xml "<path>"
 $root = $config | Join-Path -ChildPath 'schtasks'
 if (Test-Path -LiteralPath $root) {
-  "$root\*" | Remove-Item
-} else {
-  New-Item -Path $root -ItemType Directory | Out-Null
+  Remove-Item -LiteralPath $root -Recurse -Force
 }
+New-Item -Path $root -ItemType Directory -Force | Out-Null
 schtasks.exe /query /xml |
 Out-File -LiteralPath ($root | Join-Path -ChildPath 'schtasks.xml')
 
