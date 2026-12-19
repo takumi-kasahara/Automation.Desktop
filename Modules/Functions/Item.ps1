@@ -403,10 +403,11 @@ function Measure-Directory {
           for ($j = $i + 1; $j -lt $directories.Count; $j++) {
             $k++
             Write-Progress -Activity 'Calculate similarity' -Status "Processing $k of $total" -Id $id -PercentComplete ($k / $total * 100)
+            $metric = [StringMetric.LCS]::new()
             $olderItem = $directories[$i]
             $newerItem = $directories[$j]
             [SimilarDirectoryInfo]@{
-              Similarity = [StringMetrics.LCS]::Similarity($olderItem.Name, $newerItem.Name)
+              Similarity = $metric.Similarity($olderItem.Name, $newerItem.Name)
               OlderItem  = $olderItem
               NewerItem  = $newerItem
             }

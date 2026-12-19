@@ -1,10 +1,29 @@
 using System;
-
-namespace StringMetrics
+namespace StringMetric
 {
-  public static class Levenshtein
+  public interface IStringMetric
   {
-    public static int Distance(string a, string b)
+    /// <summary>
+    /// Computes the distance between two strings.
+    /// </summary>
+    /// <param name="a">The first string.</param>
+    /// <param name="b">The second string.</param>
+    /// <returns>The distance between the two strings.</returns>
+    int Distance(string a, string b);
+    /// <summary>
+    /// Computes the similarity between two strings.
+    /// </summary>
+    /// <param name="a">The first string.</param>
+    /// <param name="b">The second string.</param>
+    /// <returns>The similarity between the two strings.</returns>
+    double Similarity(string a, string b);
+  }
+  /// <summary>
+  /// Implements the Edit (Levenshtein) distance metric for string comparison.
+  /// </summary>
+  public class Edit : IStringMetric
+  {
+    public int Distance(string a, string b)
     {
       if (a == null) throw new ArgumentNullException(nameof(a));
       if (b == null) throw new ArgumentNullException(nameof(b));
@@ -29,7 +48,7 @@ namespace StringMetrics
       }
       return d[n, m];
     }
-    public static double Similarity(string a, string b)
+    public double Similarity(string a, string b)
     {
       if (a == null) throw new ArgumentNullException(nameof(a));
       if (b == null) throw new ArgumentNullException(nameof(b));
@@ -38,9 +57,12 @@ namespace StringMetrics
       return maxLength == 0 ? 1.0 : 1.0 - (double)distance / maxLength;
     }
   }
-  public static class LCS
+  /// <summary>
+  /// Implements the Longest Common Subsequence (LCS) distance metric for string comparison.
+  /// </summary>
+  public class LCS : IStringMetric
   {
-    public static int Distance(string a, string b)
+    public int Distance(string a, string b)
     {
       if (a == null) throw new ArgumentNullException(nameof(a));
       if (b == null) throw new ArgumentNullException(nameof(b));
@@ -62,7 +84,7 @@ namespace StringMetrics
       var length = dp[n, m];
       return n + m - (2 * length);
     }
-    public static double Similarity(string a, string b)
+    public double Similarity(string a, string b)
     {
       if (a == null) throw new ArgumentNullException(nameof(a));
       if (b == null) throw new ArgumentNullException(nameof(b));
