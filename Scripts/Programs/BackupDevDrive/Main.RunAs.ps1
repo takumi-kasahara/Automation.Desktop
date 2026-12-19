@@ -1,4 +1,5 @@
-﻿<#
+﻿using namespace System.IO
+<#
 .SYNOPSIS
   Creates and manages Windows Dev Drives for enhanced storage performance.
 
@@ -9,8 +10,6 @@
 .NOTES
   Requires admin privileges to create and manage Dev Drives.
 #>
-using namespace System.IO
-
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest

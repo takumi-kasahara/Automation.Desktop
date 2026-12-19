@@ -401,11 +401,11 @@ function Join-Pdf {
     } else {
       @($sourceItems + @($files | ForEach-Object { $_.FullName }))
     }
-    $source = '"' + ($sourceItems -join '" "') + '"'
+    $source = '"{0}"' -f ($sourceItems -join '" "')
     $outputDestination = if ($PSBoundParameters.ContainsKey('Destination')) {
       $Destination
     } elseif ($directories.Count -eq 1) {
-      $directories[0].Parent.FullName | Join-Path -ChildPath ($directories[0].Name + '.pdf')
+      $directories[0].Parent.FullName | Join-Path -ChildPath "$($directories[0].Name).pdf"
     } else {
       $PSCmdlet.ThrowTerminatingError([ErrorRecord]::new(
           [ArgumentException]::new('Destination is required when joining PDF files. Specify the output path.', 'Destination')

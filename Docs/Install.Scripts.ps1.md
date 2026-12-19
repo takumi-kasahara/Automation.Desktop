@@ -35,6 +35,10 @@ Run.cmd is linked through Windows Terminal and Run.wsf through wscript.exe, and 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

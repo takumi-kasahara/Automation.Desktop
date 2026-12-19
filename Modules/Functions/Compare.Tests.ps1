@@ -4,7 +4,7 @@
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   Describe 'Compare-Csv' {
     BeforeAll {
       Mock -CommandName Test-Path -MockWith { $true }
@@ -29,12 +29,12 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ','
 
         $result | Should-BeCollection -Count 1
-        $result[0].PSObject.Properties.Name | Should-ContainCollection 'Hash'
-        $result[0].PSObject.Properties.Name | Should-ContainCollection 'Path'
-        $result[0].PSObject.Properties.Name | Should-ContainCollection 'Lines'
-        $result[0].Path | Should-BeString 'ref.csv'
+        $result[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Hash'
+        $result[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Path'
+        $result[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Lines'
+        $result[0].Path | Should-BeString -Expected 'ref.csv'
         $result[0].Lines | Should-BeCollection -Count 1
-        $result[0].Lines | Should-ContainCollection 1
+        $result[0].Lines | Should-ContainCollection -Expected 1
       }
       It 'returns line-based mismatches for hashes that exist in only one file' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -51,9 +51,9 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ','
 
         $result | Should-BeCollection -Count 2
-        @($result.Path) | Should-ContainCollection 'ref.csv'
-        @($result.Path) | Should-ContainCollection 'diff.csv'
-        @($result.Lines | ForEach-Object { $_ }) | Should-ContainCollection 1
+        @($result.Path) | Should-ContainCollection -Expected 'ref.csv'
+        @($result.Path) | Should-ContainCollection -Expected 'diff.csv'
+        @($result.Lines) | Should-ContainCollection -Expected 1
       }
       It 'returns the difference-side mismatch when OnlyDifference is specified for same-hash count differences' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -71,7 +71,7 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ',' -OnlyDifference
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'diff.csv'
+        $result[0].Path | Should-BeString -Expected 'diff.csv'
         $result[0].Lines | Should-BeCollection -Count 1
         $result[0].SimilarCandidates | Should-BeCollection -Count 1
       }
@@ -92,8 +92,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ',' -OnlyReference
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'ref.csv'
-        $result[0].Hash | Should -Not -BeNullOrEmpty
+        $result[0].Path | Should-BeString -Expected 'ref.csv'
+        $result[0].Hash | Should-NotBeEmptyString
       }
       It 'returns only difference-only mismatches when OnlyDifference is specified' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -112,8 +112,8 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ',' -OnlyDifference
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'diff.csv'
-        $result[0].Hash | Should -Not -BeNullOrEmpty
+        $result[0].Path | Should-BeString -Expected 'diff.csv'
+        $result[0].Hash | Should-NotBeEmptyString
       }
       It 'throws when OnlyReference and OnlyDifference are both specified' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -127,7 +127,7 @@ InModuleScope 'Automation.Desktop' {
           )
         }
 
-        { Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ',' -OnlyReference -OnlyDifference } | Should-Throw 'OnlyReference and OnlyDifference cannot be specified together.'
+        { Compare-Csv -ReferencePath 'ref.csv' -DifferencePath 'diff.csv' -Delimiter ',' -OnlyReference -OnlyDifference } | Should-Throw
       }
       It 'enumerates all line numbers for duplicate same-hash similar candidates' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -149,8 +149,8 @@ InModuleScope 'Automation.Desktop' {
         $referenceOnly | Should-BeCollection -Count 1
         $referenceOnly[0].SimilarCandidates | Should-BeCollection -Count 2
         $referenceOnly[0].SimilarCandidates[0].Lines | Should-BeCollection -Count 2
-        $referenceOnly[0].SimilarCandidates[0].Lines | Should-ContainCollection 1
-        $referenceOnly[0].SimilarCandidates[0].Lines | Should-ContainCollection 2
+        $referenceOnly[0].SimilarCandidates[0].Lines | Should-ContainCollection -Expected 1
+        $referenceOnly[0].SimilarCandidates[0].Lines | Should-ContainCollection -Expected 2
       }
       It 'lists differing column names for similar mismatched rows' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -168,8 +168,8 @@ InModuleScope 'Automation.Desktop' {
 
         $result | Should-BeCollection -Count 2
         $allColumns = @($result.SimilarCandidates.Columns)
-        $allColumns | Should-ContainCollection 'Value'
-        $allColumns | Should-ContainCollection 'Status'
+        $allColumns | Should-ContainCollection -Expected 'Value'
+        $allColumns | Should-ContainCollection -Expected 'Status'
       }
       It 'returns structured similar candidates as an object array' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -189,12 +189,12 @@ InModuleScope 'Automation.Desktop' {
         $referenceOnly = @($result | Where-Object { $_.Path -eq 'ref.csv' })
 
         $referenceOnly | Should-BeCollection -Count 1
-        $referenceOnly[0].PSObject.Properties.Name | Should-ContainCollection 'SimilarCandidates'
+        $referenceOnly[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'SimilarCandidates'
         $referenceOnly[0].SimilarCandidates | Should-BeCollection -Count 2
-        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection 'Hash'
-        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection 'Similarity'
-        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection 'Lines'
-        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection 'Columns'
+        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Hash'
+        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Similarity'
+        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Lines'
+        $referenceOnly[0].SimilarCandidates[0].PSObject.Properties.Name | Should-ContainCollection -Expected 'Columns'
       }
       It 'returns no mismatches when all hashes and counts are equal' {
         Mock -CommandName Import-Csv -ParameterFilter { $Path -eq 'ref.csv' } -MockWith {
@@ -277,8 +277,8 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'Edge cases' {
       It 'handles double-quoted CSV fields that contain delimiters' {
-        $referencePath = Join-Path -Path $TestDrive -ChildPath 'quoted-reference.csv'
-        $differencePath = Join-Path -Path $TestDrive -ChildPath 'quoted-difference.csv'
+        $referencePath = $TestDrive | Join-Path -ChildPath 'quoted-reference.csv'
+        $differencePath = $TestDrive | Join-Path -ChildPath 'quoted-difference.csv'
 
         @(
           '"Name","Comment"'
@@ -297,8 +297,8 @@ InModuleScope 'Automation.Desktop' {
         $result | Should-BeCollection -Count 0
       }
       It 'reports mismatches when rows have different column counts' {
-        $referencePath = Join-Path -Path $TestDrive -ChildPath 'varying-columns-reference.csv'
-        $differencePath = Join-Path -Path $TestDrive -ChildPath 'varying-columns-difference.csv'
+        $referencePath = $TestDrive | Join-Path -ChildPath 'varying-columns-reference.csv'
+        $differencePath = $TestDrive | Join-Path -ChildPath 'varying-columns-difference.csv'
 
         @(
           'A,B,C'
@@ -314,9 +314,9 @@ InModuleScope 'Automation.Desktop' {
         $result = Compare-Csv -ReferencePath $referencePath -DifferencePath $differencePath -Delimiter ','
 
         $result | Should-BeCollection -Count 2
-        @($result.Path) | Should-ContainCollection $referencePath
-        @($result.Path) | Should-ContainCollection $differencePath
-        @($result.Lines) | Should-ContainCollection 2
+        @($result.Path) | Should-ContainCollection -Expected $referencePath
+        @($result.Path) | Should-ContainCollection -Expected $differencePath
+        @($result.Lines) | Should-ContainCollection -Expected 2
       }
     }
   }

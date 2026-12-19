@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Core
+<#
 .SYNOPSIS
   Builds the scripts and installs the shortcuts.
 
@@ -14,9 +15,6 @@ using namespace System.IO
 
 [CmdletBinding()]
 param ()
-if ($PSEdition -ne 'Core') {
-  return
-}
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 

@@ -35,6 +35,10 @@ It identifies external USBdrives, optimizes existing VHD files, and copies ReFS 
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### CommonParameters

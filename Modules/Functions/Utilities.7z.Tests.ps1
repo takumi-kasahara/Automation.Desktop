@@ -1,11 +1,12 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Text
 
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\7z.exe' -Value { $args }
   }
@@ -52,16 +53,16 @@ InModuleScope 'Automation.Desktop' {
         $result = Get-ArchivedItem -Path 'C:\Archive\*.7z'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'file1.txt'
-        $result[0].CreationTime | Should-Be ([datetime]'2025-01-02 03:04:05')
-        $result[0].LastWriteTime | Should-Be ([datetime]'2025-01-02 06:07:08')
-        $result[0].LastAccessTime | Should-Be ([datetime]'2025-01-02 09:10:11')
+        $result[0].Path | Should-BeString -Expected 'file1.txt'
+        $result[0].CreationTime | Should-Be -Expected ([datetime]'2025-01-02 03:04:05')
+        $result[0].LastWriteTime | Should-Be -Expected ([datetime]'2025-01-02 06:07:08')
+        $result[0].LastAccessTime | Should-Be -Expected ([datetime]'2025-01-02 09:10:11')
       }
       It 'returns archived items with Path property by LiteralPath' {
         $result = Get-ArchivedItem -LiteralPath 'C:\Archive\sample.7z'
 
         $result | Should-BeCollection -Count 1
-        $result[0].Path | Should-BeString 'file1.txt'
+        $result[0].Path | Should-BeString -Expected 'file1.txt'
       }
     }
     Context 'Other parameters' {

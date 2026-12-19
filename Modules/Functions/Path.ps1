@@ -487,7 +487,7 @@ function Move-NormalizedPath {
       }
     )
     $items |
-    Get-ChildItem -Recurse:$Recurse -Force |
+    ForEach-Object { Get-ChildItem -LiteralPath $_ -Recurse:$Recurse -Force } |
     ForEach-Object {
       return [PSCustomObject]@{
         Source      = $_.FullName

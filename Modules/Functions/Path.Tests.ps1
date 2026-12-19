@@ -1,4 +1,5 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Management.Automation
 using namespace System.Security.AccessControl
 using namespace System.Security.Principal
@@ -7,7 +8,7 @@ using namespace System.Security.Principal
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\wsl.exe' -Value { $args }
   }
@@ -36,7 +37,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Compress-EnvironmentVariable -InputString $inputString
 
-        $result | Should-BeString 'Begin %HOME% and then %PATH% end'
+        $result | Should-BeString -Expected 'Begin %HOME% and then %PATH% end'
       }
     }
     Context 'Edge cases' {
@@ -45,7 +46,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Compress-EnvironmentVariable -InputString $inputString
 
-        $result | Should-NotMatchString '%EMPTY%'
+        $result | Should-NotMatchString -Expected '%EMPTY%'
       }
       It 'replaces longer matches before shorter substrings' {
         Mock -CommandName Get-ChildItem -ParameterFilter { $LiteralPath -eq 'Env:' } -MockWith {
@@ -63,7 +64,7 @@ InModuleScope 'Automation.Desktop' {
 
         $result = Compress-EnvironmentVariable -InputString 'Path C:\Foo\Bar'
 
-        $result | Should-BeString 'Path %LONG%'
+        $result | Should-BeString -Expected 'Path %LONG%'
       }
     }
   }
@@ -98,25 +99,25 @@ InModuleScope 'Automation.Desktop' {
       It 'converts UNC share paths by Path with wildcards' {
         $result = ConvertTo-LocalPath -Path '\\server\share\*'
 
-        $result | Should-BeString 'C:\share\dir\file.txt'
+        $result | Should-BeString -Expected 'C:\share\dir\file.txt'
       }
       It 'converts UNC share paths by Path with ValueFromPipeline' {
-        '\\server\share\*' | ConvertTo-LocalPath | Should-BeString 'C:\share\dir\file.txt'
+        '\\server\share\*' | ConvertTo-LocalPath | Should-BeString -Expected 'C:\share\dir\file.txt'
       }
       It 'converts UNC share paths by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = '\\server\share\*' } | ConvertTo-LocalPath | Should-BeString 'C:\share\dir\file.txt'
+        [PSCustomObject]@{ Path = '\\server\share\*' } | ConvertTo-LocalPath | Should-BeString -Expected 'C:\share\dir\file.txt'
       }
       It 'converts UNC share paths by LiteralPath' {
         $result = ConvertTo-LocalPath -LiteralPath '\\server\share\dir\file.txt'
 
-        $result | Should-BeString 'C:\share\dir\file.txt'
+        $result | Should-BeString -Expected 'C:\share\dir\file.txt'
       }
     }
     Context 'Edge cases' {
       It 'returns a non-UNC local path unchanged' {
         $result = ConvertTo-LocalPath -Path 'C:\local\dir\file.txt'
 
-        $result | Should-BeString 'C:\local\dir\file.txt'
+        $result | Should-BeString -Expected 'C:\local\dir\file.txt'
       }
     }
   }
@@ -145,25 +146,25 @@ InModuleScope 'Automation.Desktop' {
       It 'converts local paths to UNC paths by Path with wildcards' {
         $result = ConvertTo-NetworkPath -Path 'C:\share\dir\*'
 
-        $result | Should-BeString '\\server\share\dir\file.txt'
+        $result | Should-BeString -Expected '\\server\share\dir\file.txt'
       }
       It 'converts local paths to UNC paths by Path with ValueFromPipeline' {
-        'C:\share\dir\*' | ConvertTo-NetworkPath | Should-BeString '\\server\share\dir\file.txt'
+        'C:\share\dir\*' | ConvertTo-NetworkPath | Should-BeString -Expected '\\server\share\dir\file.txt'
       }
       It 'converts local paths to UNC paths by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\share\dir\*' } | ConvertTo-NetworkPath | Should-BeString '\\server\share\dir\file.txt'
+        [PSCustomObject]@{ Path = 'C:\share\dir\*' } | ConvertTo-NetworkPath | Should-BeString -Expected '\\server\share\dir\file.txt'
       }
       It 'converts local paths to UNC paths by LiteralPath' {
         $result = ConvertTo-NetworkPath -LiteralPath 'C:\share\dir\file.txt'
 
-        $result | Should-BeString '\\server\share\dir\file.txt'
+        $result | Should-BeString -Expected '\\server\share\dir\file.txt'
       }
     }
     Context 'Edge cases' {
       It 'returns an already UNC path unchanged' {
         $result = ConvertTo-NetworkPath -Path '\\server\share\dir\file.txt'
 
-        $result | Should-BeString '\\server\share\dir\file.txt'
+        $result | Should-BeString -Expected '\\server\share\dir\file.txt'
       }
     }
   }
@@ -182,25 +183,25 @@ InModuleScope 'Automation.Desktop' {
       It 'converts a Path Windows path to WSL path' {
         $result = ConvertTo-WSLPath -Path 'C:\Users\User\file.txt'
 
-        $result | Should-BeString 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
+        $result | Should-BeString -Expected 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
       }
       It 'converts a Path Windows path to WSL path with ValueFromPipeline' {
-        'C:\Users\User\file.txt' | ConvertTo-WSLPath | Should-BeString 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
+        'C:\Users\User\file.txt' | ConvertTo-WSLPath | Should-BeString -Expected 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
       }
       It 'converts a Path Windows path to WSL path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\Users\User\file.txt' } | ConvertTo-WSLPath | Should-BeString 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
+        [PSCustomObject]@{ Path = 'C:\Users\User\file.txt' } | ConvertTo-WSLPath | Should-BeString -Expected 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
       }
       It 'converts a LiteralPath Windows path to WSL path' {
         $result = ConvertTo-WSLPath -LiteralPath 'C:\Users\User\file.txt'
 
-        $result | Should-BeString 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
+        $result | Should-BeString -Expected 'WSL_PATH:wslpath -a -u C:/Users/User/file.txt'
       }
     }
     Context 'Other parameters' {
       It 'passes additional arguments to wsl.exe' {
         $result = ConvertTo-WSLPath -Path 'C:\Users\User\file.txt' -ArgumentList '--quiet'
 
-        $result | Should-BeString 'WSL_PATH:--quiet wslpath -a -u C:/Users/User/file.txt'
+        $result | Should-BeString -Expected 'WSL_PATH:--quiet wslpath -a -u C:/Users/User/file.txt'
       }
     }
   }
@@ -236,30 +237,30 @@ InModuleScope 'Automation.Desktop' {
       It 'normalizes a wildcard Path using Get-Item' {
         $result = Get-NormalizedPath -Path 'C:\dir\*'
 
-        $result | Should -HaveCount 2
-        $result | Should-BeCollection @(
+        $result | Should-BeCollection -Count 2
+        $result | Should-BeCollection -Expected @(
           'C:\dir\file1.txt',
           'C:\dir\file2.txt'
         )
       }
       It 'normalizes a wildcard Path with ValueFromPipeline' {
-        'C:\dir\*' | Get-NormalizedPath | Should -HaveCount 2
+        'C:\dir\*' | Get-NormalizedPath | Should-BeCollection -Count 2
       }
       It 'normalizes a wildcard Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\dir\*' } | Get-NormalizedPath | Should -HaveCount 2
+        [PSCustomObject]@{ Path = 'C:\dir\*' } | Get-NormalizedPath | Should-BeCollection -Count 2
       }
       It 'normalizes a LiteralPath directly' {
         $result = Get-NormalizedPath -LiteralPath 'C:\dir\file.txt'
 
-        $result | Should-BeString 'C:\dir\file.txt'
+        $result | Should-BeString -Expected 'C:\dir\file.txt'
       }
     }
     Context 'Other parameters' {
       It 'supports compatible normalization mode' {
         $result = Get-NormalizedPath -Path 'C:\dir\*' -Compatible
 
-        $result | Should -HaveCount 2
-        $result | Should-BeCollection @(
+        $result | Should-BeCollection -Count 2
+        $result | Should-BeCollection -Expected @(
           'C:\dir\file1.txt',
           'C:\dir\file2.txt'
         )
@@ -355,9 +356,9 @@ InModuleScope 'Automation.Desktop' {
       It 'returns PSObject when PassThru is specified' {
         $result = Move-NormalizedPath -Path $mockSource -PassThru
 
-        $result | Should -BeOfType [PSObject]
-        $result.Source | Should-BeString $mockSource
-        $result.Destination | Should-BeString $mockDest
+        $result | Should-HaveType -Expected [PSObject]
+        $result.Source | Should-BeString -Expected $mockSource
+        $result.Destination | Should-BeString -Expected $mockDest
       }
     }
     Context 'Edge cases' {
@@ -393,39 +394,39 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'ParameterSetName' {
       It 'returns true for archive files by Path with wildcards' {
-        Test-ArchiveExtension -Path 'C:\docs\*' | Should -BeTrue
+        Test-ArchiveExtension -Path 'C:\docs\*' | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipeline' {
-        'C:\docs\*' | Test-ArchiveExtension | Should -BeTrue
+        'C:\docs\*' | Test-ArchiveExtension | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\docs\*' } | Test-ArchiveExtension | Should -BeTrue
+        [PSCustomObject]@{ Path = 'C:\docs\*' } | Test-ArchiveExtension | Should-BeTrue
       }
       It 'returns true by LiteralPath' {
-        Test-ArchiveExtension -LiteralPath 'C:\docs\archive.zip' | Should -BeTrue
+        Test-ArchiveExtension -LiteralPath 'C:\docs\archive.zip' | Should-BeTrue
       }
       It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ LiteralPath = 'C:\docs\archive.zip' } | Test-ArchiveExtension | Should -BeTrue
+        [PSCustomObject]@{ LiteralPath = 'C:\docs\archive.zip' } | Test-ArchiveExtension | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'returns false when none of the files have archive extensions' {
-        Test-ArchiveExtension -LiteralPath 'C:\docs\notes.txt' | Should -BeFalse
+        Test-ArchiveExtension -LiteralPath 'C:\docs\notes.txt' | Should-BeFalse
       }
       It 'matches archive extensions case-insensitively' {
-        Test-ArchiveExtension -LiteralPath 'C:\docs\archive.ZIP' | Should -BeTrue
+        Test-ArchiveExtension -LiteralPath 'C:\docs\archive.ZIP' | Should-BeTrue
       }
     }
     Context 'Edge cases' {
       It 'returns false for non-leaf items' {
-        Test-ArchiveExtension -LiteralPath 'C:\docs\folder' | Should -BeFalse
+        Test-ArchiveExtension -LiteralPath 'C:\docs\folder' | Should-BeFalse
       }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\missing.*' } -MockWith {
           throw [ItemNotFoundException]::new('Not found')
         }
 
-        Test-ArchiveExtension -Path 'C:\docs\missing.*' | Should -BeFalse
+        Test-ArchiveExtension -Path 'C:\docs\missing.*' | Should-BeFalse
       }
     }
   }
@@ -622,82 +623,82 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'ParameterSetName' {
       It 'returns false for a safe directory by Path with wildcards' {
-        Test-IsWritableByNonAdmin -Path 'C:\Program Files\*' | Should -BeFalse
+        Test-IsWritableByNonAdmin -Path 'C:\Program Files\*' | Should-BeFalse
       }
       It 'returns false by Path with ValueFromPipeline' {
-        'C:\Program Files\*' | Test-IsWritableByNonAdmin | Should -BeFalse
+        'C:\Program Files\*' | Test-IsWritableByNonAdmin | Should-BeFalse
       }
       It 'returns false by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\Program Files\*' } | Test-IsWritableByNonAdmin | Should -BeFalse
+        [PSCustomObject]@{ Path = 'C:\Program Files\*' } | Test-IsWritableByNonAdmin | Should-BeFalse
       }
       It 'returns true by LiteralPath' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should-BeTrue
       }
       It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ LiteralPath = 'C:\Program Files\Writable' } | Test-IsWritableByNonAdmin | Should -BeTrue
+        [PSCustomObject]@{ LiteralPath = 'C:\Program Files\Writable' } | Test-IsWritableByNonAdmin | Should-BeTrue
       }
     }
     Context 'Access rules' {
       It 'returns false when only administrators have write access' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Safe' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Safe' | Should-BeFalse
       }
       It 'returns true when Everyone has write access' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Writable' | Should-BeTrue
       }
       It 'returns true when Authenticated Users has write access' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Authenticated' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Authenticated' | Should-BeTrue
       }
       It 'returns false when write access is denied' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Denied' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Denied' | Should-BeFalse
       }
       It 'returns false when rules only apply to child objects' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Inherited' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Inherited' | Should-BeFalse
       }
       It 'returns true when a specific user account has write access' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ExplicitUser' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ExplicitUser' | Should-BeTrue
       }
       It 'returns true when a custom group has full control' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CustomGroup' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CustomGroup' | Should-BeTrue
       }
       It 'returns true when the access rules cannot be read' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\BrokenAcl' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\BrokenAcl' | Should-BeTrue
       }
       It 'returns true when a non-administrator can change permissions' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ChangePermissions' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\ChangePermissions' | Should-BeTrue
       }
       It 'returns true when a non-administrator can take ownership' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TakeOwnership' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TakeOwnership' | Should-BeTrue
       }
       It 'returns false when only trusted principals and a CREATOR OWNER child rule are present' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CreatorOwner' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\CreatorOwner' | Should-BeFalse
       }
       It 'returns false when trusted principals own and control the directory' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TrustedOwner' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\TrustedOwner' | Should-BeFalse
       }
     }
     Context 'Directory owner' {
       It 'returns true when a non-administrator owns the directory' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UntrustedOwner' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UntrustedOwner' | Should-BeTrue
       }
       It 'returns true when the owner cannot be resolved' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UnresolvedOwner' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\UnresolvedOwner' | Should-BeTrue
       }
       It 'returns false when a trusted owner is reported in SDDL form' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\SddlOwner' | Should -BeFalse
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\SddlOwner' | Should-BeFalse
       }
     }
     Context 'Edge cases' {
       It 'returns true when the ACL has no access rules' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\NoRules' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\NoRules' | Should-BeTrue
       }
       It 'returns true when the ACL cannot be read' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Unreadable' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Unreadable' | Should-BeTrue
       }
       It 'returns true when the path cannot be resolved' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Missing' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\Missing' | Should-BeTrue
       }
       It 'returns true for a file' {
-        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\tool.exe' | Should -BeTrue
+        Test-IsWritableByNonAdmin -LiteralPath 'C:\Program Files\tool.exe' | Should-BeTrue
       }
     }
   }
@@ -731,39 +732,39 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'ParameterSetName' {
       It 'returns true for PDF files by Path with wildcards' {
-        Test-PdfExtension -Path 'C:\docs\*.pdf' | Should -BeTrue
+        Test-PdfExtension -Path 'C:\docs\*.pdf' | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipeline' {
-        'C:\docs\*.pdf' | Test-PdfExtension | Should -BeTrue
+        'C:\docs\*.pdf' | Test-PdfExtension | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\docs\*.pdf' } | Test-PdfExtension | Should -BeTrue
+        [PSCustomObject]@{ Path = 'C:\docs\*.pdf' } | Test-PdfExtension | Should-BeTrue
       }
       It 'returns true by LiteralPath' {
-        Test-PdfExtension -LiteralPath 'C:\docs\manual.pdf' | Should -BeTrue
+        Test-PdfExtension -LiteralPath 'C:\docs\manual.pdf' | Should-BeTrue
       }
       It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ LiteralPath = 'C:\docs\manual.pdf' } | Test-PdfExtension | Should -BeTrue
+        [PSCustomObject]@{ LiteralPath = 'C:\docs\manual.pdf' } | Test-PdfExtension | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'returns false when none of the files are PDFs' {
-        Test-PdfExtension -LiteralPath 'C:\docs\notes.txt' | Should -BeFalse
+        Test-PdfExtension -LiteralPath 'C:\docs\notes.txt' | Should-BeFalse
       }
       It 'matches PDF extensions case-insensitively' {
-        Test-PdfExtension -LiteralPath 'C:\docs\manual.PDF' | Should -BeTrue
+        Test-PdfExtension -LiteralPath 'C:\docs\manual.PDF' | Should-BeTrue
       }
     }
     Context 'Edge cases' {
       It 'returns false for non-leaf items' {
-        Test-PdfExtension -LiteralPath 'C:\docs\folder' | Should -BeFalse
+        Test-PdfExtension -LiteralPath 'C:\docs\folder' | Should-BeFalse
       }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\docs\missing.pdf' } -MockWith {
           throw [ItemNotFoundException]::new('Not found')
         }
 
-        Test-PdfExtension -Path 'C:\docs\missing.pdf' | Should -BeFalse
+        Test-PdfExtension -Path 'C:\docs\missing.pdf' | Should-BeFalse
       }
     }
   }
@@ -797,39 +798,39 @@ InModuleScope 'Automation.Desktop' {
     }
     Context 'ParameterSetName' {
       It 'returns true for picture files by Path with wildcards' {
-        Test-PictureExtension -Path 'C:\Pictures\*' | Should -BeTrue
+        Test-PictureExtension -Path 'C:\Pictures\*' | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipeline' {
-        'C:\Pictures\*' | Test-PictureExtension | Should -BeTrue
+        'C:\Pictures\*' | Test-PictureExtension | Should-BeTrue
       }
       It 'returns true by Path with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ Path = 'C:\Pictures\*' } | Test-PictureExtension | Should -BeTrue
+        [PSCustomObject]@{ Path = 'C:\Pictures\*' } | Test-PictureExtension | Should-BeTrue
       }
       It 'returns true by LiteralPath' {
-        Test-PictureExtension -LiteralPath 'C:\Pictures\photo.jpg' | Should -BeTrue
+        Test-PictureExtension -LiteralPath 'C:\Pictures\photo.jpg' | Should-BeTrue
       }
       It 'returns true by LiteralPath with ValueFromPipelineByPropertyName' {
-        [PSCustomObject]@{ LiteralPath = 'C:\Pictures\photo.jpg' } | Test-PictureExtension | Should -BeTrue
+        [PSCustomObject]@{ LiteralPath = 'C:\Pictures\photo.jpg' } | Test-PictureExtension | Should-BeTrue
       }
     }
     Context 'Other parameters' {
       It 'returns false when none of the files are pictures' {
-        Test-PictureExtension -LiteralPath 'C:\Pictures\notes.txt' | Should -BeFalse
+        Test-PictureExtension -LiteralPath 'C:\Pictures\notes.txt' | Should-BeFalse
       }
       It 'matches picture extensions case-insensitively' {
-        Test-PictureExtension -LiteralPath 'C:\Pictures\photo.JPG' | Should -BeTrue
+        Test-PictureExtension -LiteralPath 'C:\Pictures\photo.JPG' | Should-BeTrue
       }
     }
     Context 'Edge cases' {
       It 'returns false for non-leaf items' {
-        Test-PictureExtension -LiteralPath 'C:\Pictures\folder' | Should -BeFalse
+        Test-PictureExtension -LiteralPath 'C:\Pictures\folder' | Should-BeFalse
       }
       It 'returns false when Get-Item throws ItemNotFoundException' {
         Mock -CommandName Get-Item -ParameterFilter { $Path -eq 'C:\Pictures\missing.*' } -MockWith {
           throw [ItemNotFoundException]::new('Not found')
         }
 
-        Test-PictureExtension -Path 'C:\Pictures\missing.*' | Should -BeFalse
+        Test-PictureExtension -Path 'C:\Pictures\missing.*' | Should-BeFalse
       }
     }
   }

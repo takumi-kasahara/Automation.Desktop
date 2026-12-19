@@ -1,4 +1,6 @@
-﻿<#
+﻿using namespace System.IO
+using namespace System.Globalization
+<#
 .SYNOPSIS
   Exports item dates to a specified location.
 
@@ -11,9 +13,6 @@
 .NOTES
   Requires appropriate permissions to access the specified paths.
 #>
-using namespace System.IO
-using namespace System.Globalization
-
 [CmdletBinding()]
 param (
   [Parameter(ValueFromRemainingArguments)]

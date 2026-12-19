@@ -1,4 +1,5 @@
-﻿<#
+﻿#Requires -PSEdition Core
+<#
 .SYNOPSIS
   Generates the launcher scripts for the entry points.
 

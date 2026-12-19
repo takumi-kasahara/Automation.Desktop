@@ -34,6 +34,10 @@ This script imports item dates from the specified paths to a target location.
 
 ## EXAMPLES
 
+### Example 1
+
+{{ Add example description here }}
+
 ## PARAMETERS
 
 ### -LiteralPath

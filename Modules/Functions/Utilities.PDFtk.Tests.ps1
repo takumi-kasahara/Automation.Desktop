@@ -1,11 +1,12 @@
-﻿using module .\..\Automation.Desktop.psd1
+﻿#Requires -Modules Pester
+using module .\..\Automation.Desktop.psd1
 using namespace System.Diagnostics.CodeAnalysis
 
 [CmdletBinding()]
 param ()
 Set-StrictMode -Version Latest
 
-InModuleScope 'Automation.Desktop' {
+InModuleScope -ModuleName 'Automation.Desktop' {
   BeforeAll {
     Set-Item -LiteralPath 'Function:\pdftk.exe' -Value { $args }
     function Get-Password {
