@@ -15,7 +15,15 @@ param ()
 Set-StrictMode -Version Latest
 Set-Location -LiteralPath $PSScriptRoot
 
-Get-PackageSource | Set-PackageSource -Trusted
-Get-PSRepository | ForEach-Object { Set-PSRepository -Name $_.Name -InstallationPolicy Trusted }
-Update-Module
+switch ($PSEdition) {
+  'Core' {
+    Get-PSResourceRepository | ForEach-Object { Set-PSResourceRepository -Name $_.Name -Trusted -PassThru }
+    Update-PSResource -Prerelease -PassThru
+  }
+  'Desktop' {
+    Get-PackageSource | Set-PackageSource -Trusted
+    Get-PSRepository | ForEach-Object { Set-PSRepository -Name $_.Name -InstallationPolicy Trusted }
+    Update-Module -PassThru
+  }
+}
 Update-Help
